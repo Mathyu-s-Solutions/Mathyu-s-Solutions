@@ -1,0 +1,32 @@
+---
+// Loader for the 3D agents layer (src/scripts/agents). Three.js is fetched
+// only once the page is idle or the visitor first interacts, so it never
+// competes with the LCP or blocks the main thread while the page loads.
+// Without JavaScript or WebGL the page keeps its static layout.
+---
+<script>
+  const root = document.documentElement;
+  if (document.querySelector('[data-agents]')) {
+    let started = false;
+    const events = ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'];
+    const start = () => {
+      if (started) return;
+      started = true;
+      events.forEach((e) => window.removeEventListener(e, start));
+      root.classList.add('agents-on');
+      import('../scripts/agents/boot')
+        .then((m) => m.boot())
+        .catch(() => root.classList.add('no-webgl'));
+    };
+    events.forEach((e) => window.addEventListener(e, start, { passive: true }));
+
+    const small = window.matchMedia('(max-width: 760px)').matches;
+    const kick = () => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2500 });
+      else setTimeout(start, 200);
+    };
+    const delay = small ? 2500 : 500;
+    if (document.readyState === 'complete') setTimeout(kick, delay);
+    else window.addEventListener('load', () => setTimeout(kick, delay), { once: true });
+  }
+</script>

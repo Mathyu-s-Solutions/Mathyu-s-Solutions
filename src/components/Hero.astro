@@ -41,8 +41,16 @@ const meta = [
         ))}
       </div>
     </div>
-    <HeroTerminal />
-    <HeroBizCard lang={lang} />
+    <!-- 3D "Agent HQ" (src/scripts/agents/scenes/hero.ts), lazy-loaded.
+         The overlay card is the static fallback without JS/WebGL. -->
+    <div class="hero-stage" data-animate>
+      <div class="stage-3d" data-agents="hero" aria-hidden="true"></div>
+      <span class="stage-hint" aria-hidden="true">👆 {lang === 'es' ? 'Toca a los robots' : 'Tap the robots'}</span>
+      <div class="stage-overlay">
+        <HeroTerminal />
+        <HeroBizCard lang={lang} />
+      </div>
+    </div>
   </div>
 
   <TrustStrip lang={lang} />

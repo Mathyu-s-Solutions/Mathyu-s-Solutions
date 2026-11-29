@@ -12,25 +12,37 @@ const steps = [
   { n: 'proc.n5', h: 'proc.s5h', p: 'proc.s5p', ico: '∞' },
 ];
 ---
-<section class="block" id="process">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div>
-        <span class="eyebrow mono"><span data-i18n="proc.eyebrow">{tt('proc.eyebrow')}</span></span>
-        <h2 data-i18n="proc.title">{tt('proc.title')}</h2>
-      </div>
-      <p class="desc" data-i18n="proc.desc">{tt('proc.desc')}</p>
-    </div>
-
-    <div class="process reveal">
-      {steps.map((s) => (
-        <div class="proc-step">
-          <span class="num" data-i18n={s.n}>{tt(s.n)}</span>
-          <h4 data-i18n={s.h}>{tt(s.h)}</h4>
-          <p data-i18n={s.p}>{tt(s.p)}</p>
-          <span class="ico mono" aria-hidden="true">{s.ico}</span>
+<!-- With motion allowed this section becomes a pinned "scrolly": Motion.astro
+     pins .proc-pin and scrubs bus.process, the 3D stage walks an agent through
+     the five phases, and the stepper highlights the current one. With reduced
+     motion (or no JS) it stays the plain five-column grid. -->
+<section class="block proc-scrolly" id="process">
+  <div class="proc-pin">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow mono"><span data-i18n="proc.eyebrow">{tt('proc.eyebrow')}</span></span>
+          <h2 data-i18n="proc.title">{tt('proc.title')}</h2>
         </div>
-      ))}
+        <p class="desc" data-i18n="proc.desc">{tt('proc.desc')}</p>
+      </div>
+
+      <div class="proc-stage" data-agents="process" aria-hidden="true">
+        <div class="proc-fallback mono">
+          {steps.map((s) => <span>{s.ico}</span>)}
+        </div>
+      </div>
+
+      <div class="process reveal">
+        {steps.map((s, i) => (
+          <div class="proc-step" data-step={i}>
+            <span class="num" data-i18n={s.n}>{tt(s.n)}</span>
+            <h3 data-i18n={s.h}>{tt(s.h)}</h3>
+            <p data-i18n={s.p}>{tt(s.p)}</p>
+            <span class="ico mono" aria-hidden="true">{s.ico}</span>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
