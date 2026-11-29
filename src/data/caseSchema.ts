@@ -6,7 +6,7 @@ import { CASES, casePath, type CaseStudy } from './cases';
  * Structured data for one case study.
  *
  * Two nodes: the case study itself (`CreativeWork`, authored by us) and the
- * thing it is about — a `WebSite` or a `MobileApplication` that actually exists
+ * thing it is about — a `WebSite`, `WebApplication` or `MobileApplication` that actually exists
  * at a public URL. Pointing `about` at a real, live product is what separates a
  * portfolio entry Google can corroborate from a marketing claim it can't.
  */
@@ -27,7 +27,12 @@ export function caseJsonLd(study: CaseStudy, lang: Lang, url: string): Record<st
   if (study.builtType === 'MobileApplication') {
     built.operatingSystem = 'iOS';
     built.applicationCategory = 'ProductivityApplication';
-    built.installUrl = study.href;
+    built.installUrl = study.installUrl ?? study.href;
+  }
+
+  if (study.builtType === 'WebApplication') {
+    built.applicationCategory = 'DeveloperApplication';
+    built.browserRequirements = 'Requires JavaScript';
   }
 
   const work: Record<string, unknown> = {
