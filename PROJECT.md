@@ -48,6 +48,23 @@ public/ favicon.svg · og-image.png · robots.txt
   (lo que se indexa); al cambiar a *negocio*, `SiteBehavior` intercambia los textos con el
   diccionario `biz` embebido y muestra los bloques `.biz-only`. Sin recarga, sin red.
 
+### Capa 3D: agentes (Three.js)
+Robots "agentes" modelados y animados por código (sin archivos de modelo ni imágenes),
+en `src/scripts/agents/`:
+
+| Escena | Dónde | Qué hace |
+|---|---|---|
+| `scenes/hero.ts` | columna derecha del hero | Isla "Agent HQ": 5 agentes programan, cargan bloques a una cinta hacia un portal de deploy, revisan el rack. Hover = saludan, clic = salto. Alimenta la terminal en vivo (modo técnico). |
+| `scenes/shop.ts` | sección "Pruébalo en vivo" (`Playground.astro`, `#demo`) | El visitante elige su negocio (restaurante, tienda, clínica, academia, inmobiliaria, delivery): los agentes construyen el local, un cliente robot compra, ciclo día/noche. El chat de WhatsApp, los avisos y el botón que rellena el formulario viven en `Playground.astro`; los textos en `src/data/playground.ts`. |
+| `scenes/process.ts` | sección Proceso | Sección fijada (pin en `Motion.astro`); el scroll hace caminar al agente por 5 estaciones. |
+| `scenes/guide.ts` | esquina inferior derecha | Robot que camina mientras haces scroll y cambia de objeto por sección; clic = modal de contacto. Solo ≥900px. |
+| `scenes/parade.ts` | sobre el footer | Agentes desfilando con cajas, globos y tablets. |
+
+- **Carga:** `Agents3D.astro` importa Three.js solo tras `load` + idle o la primera interacción → no afecta LCP.
+- **Rendimiento:** un canvas por escena, se renderiza solo si está en pantalla, DPR limitado.
+- **Accesibilidad:** con `prefers-reduced-motion` no hay pin ni guía y las escenas quedan en un cuadro fijo; sin JS/WebGL el sitio conserva su layout estático.
+- **Robot y accesorios:** `robot.ts` · **colores por tema:** `palette.ts` · **progreso del pin:** `bus.ts`.
+
 ## Editar contenido
 - **Textos:** `src/i18n/es.json` y `src/i18n/en.json` (estructura `tech` / `biz`).
 - **Proyectos/casos:** `src/data/cases.ts`.

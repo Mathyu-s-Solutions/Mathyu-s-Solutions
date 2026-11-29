@@ -1,0 +1,219 @@
+---
+// "Elige tu negocio" — an interactive demo aimed at non-technical visitors.
+// Pick a business type: the 3D agents build that storefront (scenes/shop.ts),
+// a WhatsApp-style phone replays a customer chatting with the AI assistant,
+// and live notifications pop up. The CTA opens the contact modal with the
+// message pre-filled. The HTML ships with the first type fully rendered, so
+// it reads fine without JavaScript or WebGL.
+import type { Lang } from '../i18n/utils';
+import { PLAYGROUND } from '../data/playground';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = PLAYGROUND[lang];
+const first = copy.types[0];
+const fill = (tpl: string, map: Record<string, string>) =>
+  Object.entries(map).reduce((s, [k, v]) => s.replace(`{${k}}`, v), tpl);
+const ctaText = fill(copy.cta, { owner: first.owner });
+---
+<section class="block play" id="demo" data-play>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow mono"><span class="live-dot" aria-hidden="true"></span>{copy.eyebrow}</span>
+        <h2>{copy.title}</h2>
+      </div>
+      <p class="desc">{copy.desc}</p>
+    </div>
+
+    <div class="play-picker reveal" role="group" aria-label={copy.pickerLabel}>
+      {copy.types.map((b, i) => (
+        <button type="button" class="play-chip" data-biz={b.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="em" aria-hidden="true">{b.emoji}</span>
+          <span>{b.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="play-grid reveal">
+      <div class="play-stage" data-agents="shop" data-biz={first.id} aria-hidden="true">
+        <div class="play-fallback">{first.emoji}</div>
+        <span class="play-clock mono"></span>
+        <div class="play-pings"></div>
+      </div>
+
+      <div class="play-phone">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <div class="phone-top">
+          <span class="phone-avatar" aria-hidden="true">🤖</span>
+          <div class="phone-who">
+            <b>{copy.botName} · <span class="phone-biz">{first.sign}</span></b>
+            <span>{copy.online}</span>
+          </div>
+        </div>
+        <div class="phone-chat" aria-live="off">
+          {first.chat.map((m) => (
+            <div class={`msg ${m.from}`}><p>{m.text}</p></div>
+          ))}
+        </div>
+        <div class="phone-input" aria-hidden="true">
+          <span>{copy.typeHere}</span>
+          <i>➤</i>
+        </div>
+      </div>
+    </div>
+
+    <div class="play-foot reveal">
+      <ul class="play-perks">
+        {first.perks.map((p) => <li><span>{p}</span></li>)}
+      </ul>
+      <button class="btn play-cta" type="button" data-modal-open>
+        <span class="play-cta-label">{ctaText}</span>
+        <span class="arr" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+  <script type="application/json" id="play-data" is:inline set:html={JSON.stringify(copy)}></script>
+</section>
+
+<script>
+  import type { PlaygroundCopy, BizType } from '../data/playground';
+
+  const root = document.querySelector<HTMLElement>('[data-play]');
+  const raw = document.getElementById('play-data')?.textContent;
+  if (root && raw) {
+    const copy = JSON.parse(raw) as PlaygroundCopy;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.play-chip'));
+    const stage = root.querySelector<HTMLElement>('.play-stage');
+    const fallback = root.querySelector<HTMLElement>('.play-fallback');
+    const chat = root.querySelector<HTMLElement>('.phone-chat');
+    const bizName = root.querySelector<HTMLElement>('.phone-biz');
+    const perks = Array.from(root.querySelectorAll<HTMLElement>('.play-perks li span'));
+    const perkList = root.querySelector<HTMLElement>('.play-perks');
+    const cta = root.querySelector<HTMLButtonElement>('.play-cta');
+    const ctaLabel = root.querySelector<HTMLElement>('.play-cta-label');
+    const pings = root.querySelector<HTMLElement>('.play-pings');
+
+    let current: BizType = copy.types[0];
+    let token = 0;
+    let playing = false;
+    let inView = false;
+    let userPicked = false;
+
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    const fill = (tpl: string, map: Record<string, string>) =>
+      Object.entries(map).reduce((s, [k, v]) => s.replace(`{${k}}`, v), tpl);
+
+    function bubble(cls: string, text?: string) {
+      const el = document.createElement('div');
+      el.className = `msg ${cls}`;
+      if (text) {
+        const p = document.createElement('p');
+        p.textContent = text;
+        el.appendChild(p);
+      } else {
+        el.innerHTML = '<i></i><i></i><i></i>';
+      }
+      chat?.appendChild(el);
+      return el;
+    }
+
+    // Replays the conversation like a real chat: the customer writes, the
+    // assistant "types" for a beat and answers. Loops while visible; until the
+    // visitor picks a business, it rotates to the next type after each chat.
+    async function playChat() {
+      if (!chat || playing) return;
+      playing = true;
+      const my = ++token;
+      chat.replaceChildren();
+      for (const m of current.chat) {
+        if (m.from === 'bot') {
+          await wait(450);
+          if (my !== token) return;
+          const typing = bubble('bot typing');
+          await wait(1150);
+          typing.remove();
+        } else {
+          await wait(900);
+        }
+        if (my !== token) return;
+        bubble(m.from, m.text);
+      }
+      await wait(3800);
+      if (my !== token) return;
+      playing = false;
+      if (!inView) return;
+      if (!userPicked) {
+        const i = copy.types.indexOf(current);
+        select(copy.types[(i + 1) % copy.types.length], false);
+      } else playChat();
+    }
+
+    function select(type: BizType, byUser: boolean) {
+      if (byUser) userPicked = true;
+      const changed = type !== current;
+      current = type;
+      chips.forEach((c) => c.setAttribute('aria-pressed', c.dataset.biz === type.id ? 'true' : 'false'));
+      perks.forEach((el, i) => { el.textContent = type.perks[i] ?? ''; });
+      if (perkList && changed && !reduced) {
+        perkList.classList.remove('swap');
+        void perkList.offsetWidth; // restart the CSS animation
+        perkList.classList.add('swap');
+      }
+      if (ctaLabel) ctaLabel.textContent = fill(copy.cta, { owner: type.owner });
+      if (bizName) bizName.textContent = type.sign;
+      if (fallback) fallback.textContent = type.emoji;
+      if (stage) stage.dataset.biz = type.id;
+      window.dispatchEvent(new CustomEvent('ms:biz', { detail: type.id }));
+      if (reduced) {
+        chat?.replaceChildren();
+        type.chat.forEach((m) => bubble(m.from, m.text));
+        return;
+      }
+      if (changed || byUser) {
+        token++;
+        playing = false;
+        if (inView) playChat();
+      }
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const t = copy.types.find((x) => x.id === chip.dataset.biz);
+        if (t) select(t, true);
+      });
+    });
+
+    // Pre-fill the contact modal with what they just picked.
+    cta?.addEventListener('click', () => {
+      const msg = document.getElementById('mf-msg') as HTMLTextAreaElement | null;
+      if (msg) msg.value = fill(copy.prefill, { noun: current.noun, perks: current.perks.map((p) => `• ${p}`).join('\n') });
+    });
+
+    // Live notifications over the diorama (night ones once the 3D clock says so).
+    let pingI = 0;
+    function ping() {
+      if (!pings || !inView || document.hidden) return;
+      const night = stage?.dataset.night === '1';
+      const pool = night ? current.night : current.pings;
+      const el = document.createElement('div');
+      el.className = 'ping';
+      el.textContent = pool[pingI++ % pool.length];
+      pings.appendChild(el);
+      while (pings.children.length > 2) pings.firstElementChild?.remove();
+      window.dispatchEvent(new CustomEvent('ms:ping'));
+      setTimeout(() => el.classList.add('out'), 2900);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !reduced) playChat();
+      },
+      { threshold: 0.35 },
+    ).observe(root);
+    if (!reduced) setInterval(ping, 2700);
+  }
+</script>

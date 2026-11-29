@@ -139,4 +139,12 @@ export default defineConfig({
   image: {
     service: { entrypoint: 'astro/assets/services/sharp' },
   },
+  vite: {
+    build: {
+      // The 3D agents chunk (three.js, ~160 KB gzip) is over Vite's default
+      // 500 KB warning, but it is dynamically imported after load/first
+      // interaction (see src/components/Agents3D.astro), never render-blocking.
+      chunkSizeWarningLimit: 700,
+    },
+  },
 });

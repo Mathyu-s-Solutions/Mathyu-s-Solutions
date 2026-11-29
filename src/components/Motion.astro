@@ -8,6 +8,7 @@
   import gsap from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import Lenis from 'lenis';
+  import { bus, stationFloat } from '../scripts/agents/bus';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -57,6 +58,47 @@
           if (modal.classList.contains('open')) lenis.stop();
           else lenis.start();
         }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      // ---------- process: pinned scrolly ----------
+      // Created before any other ScrollTrigger so that triggers further down
+      // the page measure their positions with the pin spacing included. The
+      // media query matches the CSS that switches the section's layout.
+      const procPin = document.querySelector<HTMLElement>('.proc-pin');
+      const procWrap = document.querySelector<HTMLElement>('.proc-scrolly .process');
+      const procSteps = gsap.utils.toArray<HTMLElement>('.proc-scrolly .proc-step');
+      if (procPin && procWrap && procSteps.length) {
+        gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 560px)', () => {
+          let active = -1;
+          const setProgress = (p: number) => {
+            bus.process = p;
+            procWrap.style.setProperty('--p', p.toFixed(4));
+            const next = Math.round(stationFloat(p));
+            if (next === active) return;
+            active = next;
+            procPin.dataset.step = String(active);
+            procSteps.forEach((el, i) => {
+              el.classList.toggle('is-active', i === active);
+              el.classList.toggle('is-done', i < active);
+            });
+          };
+          bus.processPinned = true;
+          setProgress(0);
+          ScrollTrigger.create({
+            trigger: procPin,
+            start: 'top top',
+            end: () => `+=${Math.round(window.innerHeight * 2.6)}`,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => setProgress(self.progress),
+          });
+          return () => {
+            bus.processPinned = false;
+            delete procPin.dataset.step;
+            procSteps.forEach((el) => el.classList.remove('is-active', 'is-done'));
+          };
+        });
       }
 
       // ---------- hero entrance ----------
