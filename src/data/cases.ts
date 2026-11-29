@@ -8,7 +8,7 @@ import type { Lang } from "./../i18n/utils";
  * links and close deals through *numbers and quotes* — add them in `results`
  * and `quote` once you have the client's OK. Empty sections simply don't render.
  */
-export type CaseId = "twenty" | "ciclo" | "parco" | "calarm" | "selvatici";
+export type CaseId = "twenty" | "apis" | "ciclo" | "parco" | "calarmi" | "selvatici";
 
 interface CasePageCopy {
   slug: string;
@@ -39,6 +39,8 @@ export interface CaseStudy {
   urlLabel: string;
   /** The live product. */
   href: string;
+  /** Store listing, for apps whose `href` is their own website. */
+  installUrl?: string;
   /** i18n key for the corner badge */
   badgeKey: string;
   /** i18n key for the description paragraph */
@@ -49,7 +51,7 @@ export interface CaseStudy {
   /** Which service page this project belongs to. */
   service: "web" | "apps" | "ai" | "cloud";
   /** Schema.org type of the thing we built. */
-  builtType: "WebSite" | "MobileApplication";
+  builtType: "WebSite" | "WebApplication" | "MobileApplication";
   /** Optional client quote — add only if it is real and approved. */
   quote?: { es: string; en: string; author: string; role: string };
   page: Record<Lang, CasePageCopy>;
@@ -117,6 +119,74 @@ export const CASES: CaseStudy[] = [
         resultsTitle: "Results",
         results: [],
         visitLabel: "Visit the live store",
+      },
+    },
+  },
+  {
+    id: "apis",
+    name: "Mathyu's APIs",
+    urlLabel: "apis.mathyusolutions.com",
+    href: "https://apis.mathyusolutions.com/",
+    badgeKey: "case.b6",
+    descKey: "case.c6p",
+    tags: ["NestJS", "Next.js", "PostgreSQL", "Cloud Run"],
+    year: 2026,
+    service: "cloud",
+    builtType: "WebApplication",
+    page: {
+      es: {
+        slug: "mathyus-apis",
+        title: "Mathyu's APIs — APIs de envíos y facturación para ecommerce en Perú",
+        description:
+          "Caso: Mathyu's APIs, nuestras APIs para ecommerce en Perú: rastreo de Shalom y Olva y facturación SUNAT con una sola cuenta. NestJS, Next.js y GCP.",
+        h1: "Mathyu's APIs: envíos y facturación para ecommerce, en una sola cuenta",
+        summary:
+          "Mathyu's APIs es un producto propio de Mathyu's Solutions: APIs para que una tienda online en Perú rastree sus envíos de Shalom y Olva y emita comprobantes electrónicos ante la SUNAT, con un solo registro, un solo panel y pagos con Yape o Plin. Es un servicio independiente, no afiliado a Shalom, Olva Courier ni a la SUNAT.",
+        contextTitle: "El reto",
+        context:
+          "Una tienda online en Perú que envía por Shalom u Olva y factura electrónicamente tiene que integrar cada servicio por separado: un registro, una documentación y un cobro distintos para cada uno. Queríamos que un ecommerce activara solo lo que necesita, lo administrara todo desde el mismo panel y pagara cada API con Yape o Plin, los medios que usa cualquier negocio peruano.",
+        deliveredTitle: "Qué construimos",
+        delivered: [
+          "API gateway en NestJS con Fastify: autenticación por API key, cuotas por plan y registro del consumo.",
+          "Shalom API: rastreo de envíos, agencias y cotización.",
+          "Olva API: rastreo de envíos, rastreo en lote, agencias y ubigeos.",
+          "SUNAT API: comprobantes electrónicos, guías de remisión y descarga de XML, CDR y PDF.",
+          "Portal en Next.js con landing y documentación por API, guías, registro con Google o correo y panel de consumo.",
+          "Varias API keys por cuenta (producción, pruebas u otra tienda) y un plan independiente por API, con prueba gratis y packs.",
+          "Pagos con Yape o Plin: el cliente sube su comprobante y la activación se gestiona desde un panel de administración.",
+          "Página de estado del servicio y recursos públicos: agencias de Shalom y Olva, tipo de cambio SBS y catálogos de la SUNAT.",
+          "Backend en Google Cloud Run con PostgreSQL (Neon) y Prisma, y CI/CD con GitHub Actions.",
+        ],
+        resultsTitle: "Resultados",
+        results: [],
+        visitLabel: "Ver la plataforma en vivo",
+      },
+      en: {
+        slug: "mathyus-apis",
+        title: "Mathyu's APIs — Shipping and invoicing APIs for ecommerce in Peru",
+        description:
+          "Case study: Mathyu's APIs, our ecommerce APIs for Peru: Shalom and Olva shipment tracking and SUNAT e-invoicing under one account. NestJS, Next.js, GCP.",
+        h1: "Mathyu's APIs: shipping and invoicing for ecommerce, under one account",
+        summary:
+          "Mathyu's APIs is a Mathyu's Solutions product: APIs that let an online store in Peru track its Shalom and Olva shipments and issue electronic invoices with SUNAT, the Peruvian tax authority — one sign-up, one dashboard, and payments with Yape or Plin. It is an independent service, not affiliated with Shalom, Olva Courier or SUNAT.",
+        contextTitle: "The challenge",
+        context:
+          "An online store in Peru that ships with Shalom or Olva and invoices electronically has to integrate each service on its own: a separate sign-up, separate documentation and separate billing for every one. We wanted a store to switch on only what it needs, manage everything from the same dashboard, and pay for each API with Yape or Plin, the payment apps every Peruvian business already uses.",
+        deliveredTitle: "What we built",
+        delivered: [
+          "API gateway in NestJS on Fastify: API-key authentication, per-plan quotas and usage metering.",
+          "Shalom API: shipment tracking, branch locations and shipping quotes.",
+          "Olva API: shipment tracking, batch tracking, branch locations and Peruvian location codes (ubigeos).",
+          "SUNAT API: electronic invoices and receipts, waybills, and XML, CDR and PDF downloads.",
+          "Next.js portal with a landing page and docs for each API, guides, Google or email sign-up and a usage dashboard.",
+          "Multiple API keys per account (production, testing or another store) and a separate plan per API, with a free trial and bundles.",
+          "Yape or Plin payments: the customer uploads their receipt and activation is handled from an admin panel.",
+          "Service status page and public resources: Shalom and Olva branches, the SBS exchange rate and SUNAT catalogs.",
+          "Backend on Google Cloud Run with PostgreSQL (Neon) and Prisma, plus CI/CD on GitHub Actions.",
+        ],
+        resultsTitle: "Results",
+        results: [],
+        visitLabel: "Visit the live platform",
       },
     },
   },
@@ -243,62 +313,69 @@ export const CASES: CaseStudy[] = [
     },
   },
   {
-    id: "calarm",
-    name: "Calarm",
-    urlLabel: "App Store · iPhone",
-    href: "https://apps.apple.com/us/app/calarm-smart-alarms/id6772419323",
+    id: "calarmi",
+    name: "Calarmi",
+    urlLabel: "calarmi.mathyusolutions.com",
+    href: "https://calarmi.mathyusolutions.com/",
+    installUrl: "https://apps.apple.com/app/id6772419323",
     badgeKey: "case.b3",
     descKey: "case.c3p",
-    tags: ["Swift", "SwiftUI", "EventKit", "iOS"],
+    tags: ["Swift", "SwiftUI", "AlarmKit", "Apple Intelligence"],
     year: 2025,
     service: "apps",
     builtType: "MobileApplication",
     page: {
       es: {
-        slug: "calarm",
-        title: "Calarm — App nativa de iPhone publicada en la App Store",
+        slug: "calarmi",
+        title: "Calarmi — App de alarmas para iPhone publicada en la App Store",
         description:
-          "Caso: Calarm, app nativa para iPhone que crea alarmas inteligentes a partir de tu agenda. Swift, SwiftUI y EventKit, publicada en la App Store.",
-        h1: "Calarm: alarmas inteligentes según tu agenda",
+          "Caso: Calarmi, app nativa de iPhone con alarmas que suenan aunque esté en silencio, retos para apagarlas y asistente con Apple Intelligence. Swift y AlarmKit.",
+        h1: "Calarmi: las alarmas que no te dejan olvidar",
         summary:
-          "Calarm es una app nativa de iPhone que crea alarmas a partir de los eventos de tu calendario: en dos toques eliges el evento y cuántos minutos antes quieres despertar. Desarrollada en Swift y SwiftUI, publicada en la App Store.",
+          "Calarmi es una app nativa de iPhone y un producto propio de Mathyu's Solutions. Sirve para todo lo que no se puede olvidar: la pastilla de las 8, un cumpleaños o la reunión de Teams. Sus alarmas suenan aunque el iPhone esté en silencio, se conectan con el calendario y traen un asistente con Apple Intelligence. Es gratis, sin anuncios y sin cuenta, y está publicada en la App Store.",
         contextTitle: "El reto",
         context:
-          "Poner una alarma para una reunión obliga a hacer una cuenta mental cada noche: a qué hora es, cuánto tardo en prepararme, cuánto en llegar. La app tenía que eliminar ese cálculo y quedarse en dos toques — y para eso necesitaba leer el calendario del usuario respetando los permisos y la privacidad que exige Apple.",
+          "Un recordatorio del calendario es una notificación más: si el iPhone está en silencio, pasa de largo. Y una alarma normal no sabe nada de tu agenda. La app tenía que avisar fuerte aunque el teléfono esté en silencio, leer el calendario respetando los permisos y la privacidad que exige Apple, y hacer que crear una alarma fuera tan simple como decirla en voz alta.",
         deliveredTitle: "Qué construimos",
         delivered: [
-          "App 100% nativa en Swift y SwiftUI, siguiendo las guías de diseño de Apple.",
-          "Integración con EventKit para leer los eventos del calendario del usuario.",
-          "Flujo de creación de alarma en dos toques: eliges evento y antelación.",
-          "Manejo de permisos y privacidad conforme a los requisitos de la App Store.",
-          "Publicación completa en la App Store, incluida la revisión de Apple.",
+          "App nativa en Swift y SwiftUI para iOS 26, con el diseño Liquid Glass.",
+          "Alarmas con AlarmKit que suenan aunque el iPhone esté en silencio, y que se detienen o posponen desde la Isla Dinámica.",
+          "Integración con el Calendario: hasta 3 avisos por evento, «Unirse» para reuniones de Teams, Zoom o Meet, e «Ir» para abrir la ruta en Mapas.",
+          "Asistente con Apple Intelligence que crea, busca y cambia alarmas sin que nada salga del iPhone, también desde Siri y Atajos.",
+          "Retos para apagar la alarma (cálculo, memoria, pasos, código QR y juegos), cuentas regresivas compartidas y widgets.",
+          "Datos con SwiftData sincronizados por iCloud: sin servidores propios ni cuenta nueva.",
+          "Suscripción Calarmi Plus con las compras de la App Store, y sitio web del producto en español, inglés, portugués y alemán.",
+          "Publicación en la App Store, incluida la revisión de Apple.",
         ],
         resultsTitle: "Resultados",
         results: [],
-        visitLabel: "Ver en la App Store",
+        visitLabel: "Ver el sitio de Calarmi",
       },
       en: {
-        slug: "calarm",
-        title: "Calarm — Native iPhone app shipped to the App Store",
+        slug: "calarmi",
+        title: "Calarmi — Alarm app for iPhone, live on the App Store",
         description:
-          "Case study: Calarm, a native iPhone app that builds smart alarms from your calendar. Swift, SwiftUI and EventKit, published on the App Store.",
-        h1: "Calarm: smart alarms built from your calendar",
+          "Case study: Calarmi, a native iPhone app whose alarms ring even on silent, with challenges to stop them and an Apple Intelligence assistant. Swift, AlarmKit.",
+        h1: "Calarmi: the alarms that won't let you forget",
         summary:
-          "Calarm is a native iPhone app that creates alarms from your calendar events: two taps pick the event and how many minutes before it you want to wake up. Built in Swift and SwiftUI, published on the App Store.",
+          "Calarmi is a native iPhone app and a Mathyu's Solutions product. It is for everything you can't afford to forget: the 8 a.m. pill, a birthday or the Teams meeting. Its alarms ring even when the iPhone is on silent, connect to the calendar and come with an Apple Intelligence assistant. It is free, with no ads and no account, and it is live on the App Store.",
         contextTitle: "The challenge",
         context:
-          "Setting an alarm for a meeting means doing arithmetic every night: what time it starts, how long to get ready, how long to get there. The app had to remove that calculation and stay within two taps — which meant reading the user's calendar while respecting the permissions and privacy rules Apple enforces.",
+          "A calendar reminder is just another notification: if the iPhone is on silent, it slips by. And a regular alarm knows nothing about your schedule. The app had to ring loud even on silent, read the calendar while respecting the permissions and privacy rules Apple enforces, and make setting an alarm as easy as saying it out loud.",
         deliveredTitle: "What we built",
         delivered: [
-          "Fully native app in Swift and SwiftUI, following Apple's design guidelines.",
-          "EventKit integration to read the user's calendar events.",
-          "Two-tap alarm creation: pick the event and the lead time.",
-          "Permission and privacy handling that meets App Store requirements.",
-          "Full App Store submission, including Apple review.",
+          "Native app in Swift and SwiftUI for iOS 26, with the Liquid Glass design.",
+          "AlarmKit alarms that ring even when the iPhone is on silent, and can be stopped or snoozed from the Dynamic Island.",
+          "Calendar integration: up to 3 alerts per event, “Join” for Teams, Zoom or Meet calls, and “Go” to open directions in Maps.",
+          "Apple Intelligence assistant that creates, finds and edits alarms with nothing leaving the iPhone, also from Siri and Shortcuts.",
+          "Challenges to turn the alarm off (math, memory, steps, QR code and games), shared countdowns and widgets.",
+          "SwiftData storage synced through iCloud: no servers of our own and no new account.",
+          "Calarmi Plus subscription through App Store purchases, and a product website in Spanish, English, Portuguese and German.",
+          "App Store release, including Apple review.",
         ],
         resultsTitle: "Results",
         results: [],
-        visitLabel: "View on the App Store",
+        visitLabel: "Visit the Calarmi website",
       },
     },
   },
@@ -384,7 +461,7 @@ export const CASES_UI = {
     title: "Proyectos y casos de éxito",
     heading: "Productos reales, en producción",
     description:
-      "Casos de desarrollo de software de Mathyu's Solutions: tiendas online, webs corporativas, sitios bilingües con reservas y apps nativas publicadas en la App Store.",
+      "Casos de desarrollo de software de Mathyu's Solutions: tiendas online, una plataforma de APIs para ecommerce, webs corporativas, sitios bilingües con reservas y apps nativas publicadas en la App Store.",
     lead:
       "Una muestra de lo que hemos construido y qué había detrás de cada proyecto. Puedes abrir cada producto y verlo funcionando.",
     stack: "Stack",
@@ -403,7 +480,7 @@ export const CASES_UI = {
     title: "Projects and case studies",
     heading: "Real products, in production",
     description:
-      "Software development case studies from Mathyu's Solutions: online stores, corporate websites, bilingual booking sites and native apps shipped to the App Store.",
+      "Software development case studies from Mathyu's Solutions: online stores, an API platform for ecommerce, corporate websites, bilingual booking sites and native apps shipped to the App Store.",
     lead:
       "A sample of what we have built and what sat behind each project. You can open every product and see it running.",
     stack: "Stack",

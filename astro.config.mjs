@@ -82,6 +82,9 @@ export default defineConfig({
   // Static HTML redirect from the bare root to the default locale.
   redirects: {
     '/': '/es/',
+    // Calarm was renamed Calarmi (vercel.json serves these as real 301s)
+    '/es/casos/calarm/': '/es/casos/calarmi/',
+    '/en/case-studies/calarm/': '/en/case-studies/calarmi/',
   },
   integrations: [
     sitemap({

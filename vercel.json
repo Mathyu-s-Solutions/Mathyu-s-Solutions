@@ -7,6 +7,16 @@
       "source": "/",
       "destination": "/es/",
       "permanent": true
+    },
+    {
+      "source": "/es/casos/calarm/",
+      "destination": "/es/casos/calarmi/",
+      "permanent": true
+    },
+    {
+      "source": "/en/case-studies/calarm/",
+      "destination": "/en/case-studies/calarmi/",
+      "permanent": true
     }
   ],
   "headers": [
