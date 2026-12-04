@@ -544,7 +544,8 @@ section.block { padding: 110px 0; border-top: 1px solid var(--line); position: r
 
 /* ---------- FOOTER ---------- */
 footer.foot { border-top: 1px solid var(--line); padding: 56px 0 32px; }
-.foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr 1fr; gap: 40px; margin-bottom: 48px; }
+/* brand · services · company · products · guides · contact */
+.foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1.2fr 1fr; gap: 36px; margin-bottom: 48px; }
 .foot-grid h3 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--fg-muted); margin: 0 0 14px; }
 .foot-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .foot-grid ul li a { color: var(--fg-dim); text-decoration: none; font-size: 14px; }

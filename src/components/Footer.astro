@@ -4,6 +4,7 @@ import { SITE } from '../data/site';
 import { servicePageHref, type PanelId } from '../data/services';
 import { getPosts, postHref } from '../data/blog';
 import { casesIndexPath } from '../data/cases';
+import { PRODUCTS, PRODUCTS_UI } from '../data/products';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const tt = translator(lang, 'biz');
@@ -60,6 +61,14 @@ const guidesLabel = lang === 'es' ? 'Guías' : 'Guides';
             <li><a href={s.href} data-i18n={s.key}>{tt(s.key)}</a></li>
           ))}
           <li><a href={`${home}blog/`}>Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{PRODUCTS_UI[lang].footer}</h3>
+        <ul>
+          {PRODUCTS.map((p) => (
+            <li><a href={p.href}>{p.short[lang]}</a></li>
+          ))}
         </ul>
       </div>
       {latest.length > 0 && (

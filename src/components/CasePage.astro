@@ -10,6 +10,7 @@ import SiteBehavior from './SiteBehavior.astro';
 import MotionLite from './MotionLite.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import CaseThumb from './CaseThumb.astro';
+import { PRODUCTS, PRODUCTS_UI } from '../data/products';
 
 interface Props { lang: Lang; study: CaseStudy }
 const { lang, study } = Astro.props;
@@ -18,6 +19,8 @@ const copy = study.page[lang];
 const waHref = `https://wa.me/${SITE.whatsapp}`;
 const service = SERVICES.find((s) => s.id === study.service);
 const others = CASES.filter((c) => c.id !== study.id);
+// The APIs case links each API's own site, named the way people search for it.
+const products = study.id === 'apis' ? PRODUCTS : [];
 ---
 <Nav lang={lang} />
 <main>
@@ -65,6 +68,18 @@ const others = CASES.filter((c) => c.id !== study.id);
           <ul>
             {copy.delivered.map((item) => <li>{item}</li>)}
           </ul>
+
+          {products.length > 0 && (
+            <>
+              <h2>{PRODUCTS_UI[lang].caseTitle}</h2>
+              <p>{PRODUCTS_UI[lang].caseIntro}</p>
+              <ul>
+                {products.map((p) => (
+                  <li><a href={p.href}>{p.name[lang]}</a>: {p.blurb[lang]}.</li>
+                ))}
+              </ul>
+            </>
+          )}
 
           {copy.results.length > 0 && (
             <>
