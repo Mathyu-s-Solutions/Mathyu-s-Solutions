@@ -1,0 +1,206 @@
+---
+/**
+ * /links/ — the "link in bio" page for TikTok and other social profiles.
+ * One short, light page (no 3D, no extra JS) that lists everything we make,
+ * so a single bio link can point to every product.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import { PRODUCTS } from '../data/products';
+import { CASES } from '../data/cases';
+
+const lang = 'es' as const;
+const title = "Links — Mathyu's Solutions: APIs de Shalom, Olva y SUNAT, Calarmi";
+const description =
+  "Todos los links de Mathyu's Solutions: API de Shalom, API de Olva, API de SUNAT, la app Calarmi y desarrollo de software a medida con IA.";
+
+/** Clicks from this page show up in each product's analytics as coming from here. */
+const tag = (href: string) => {
+  const u = new URL(href);
+  u.searchParams.set('utm_source', 'links');
+  u.searchParams.set('utm_medium', 'bio');
+  return u.toString();
+};
+
+type Icon = 'box' | 'truck' | 'receipt' | 'code' | 'alarm';
+interface Item {
+  name: string;
+  blurb: string;
+  href: string;
+  icon: Icon;
+  sub?: { label: string; href: string };
+}
+
+const ICON: Record<string, Icon> = { shalom: 'box', olva: 'truck', sunat: 'receipt' };
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const apis: Item[] = PRODUCTS.map((p) => ({
+  name: p.short.es,
+  blurb: capital(p.blurb.es),
+  href: tag(p.href),
+  icon: ICON[p.id],
+  sub: { label: 'Conéctala con ChatGPT o Claude', href: tag(new URL('mcp', p.href).toString()) },
+}));
+
+const calarmi = CASES.find((c) => c.id === 'calarmi');
+const more: Item[] = [
+  {
+    name: "Software a medida",
+    blurb: 'Webs, tiendas online, apps e inteligencia artificial para tu negocio',
+    href: '/es/',
+    icon: 'code',
+  },
+  {
+    name: 'Calarmi, app de alarmas para iPhone',
+    blurb: 'Alarmas que suenan aunque el iPhone esté en silencio. Gratis y sin anuncios',
+    href: tag(calarmi?.href ?? 'https://calarmi.mathyusolutions.com/'),
+    icon: 'alarm',
+    ...(calarmi?.installUrl ? { sub: { label: 'Descargar en la App Store', href: calarmi.installUrl } } : {}),
+  },
+];
+
+const groups = [
+  { title: 'Nuestras APIs', items: apis },
+  { title: 'Más de nosotros', items: more },
+];
+
+const whatsapp = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent('Hola, vengo de su página de links 👋')}`;
+const year = new Date().getFullYear();
+---
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  path="/links/"
+  esHref="/links/"
+  enHref={null}
+  noindex
+>
+  <main id="top" class="links">
+    <header class="head">
+      <img class="logo" src="/favicon.svg" width="88" height="88" alt="" />
+      <h1 class="font-display">{SITE.name}</h1>
+      <p class="handle mono">@mathyusolutions</p>
+      <p class="tagline">Desarrollo de software a medida con IA<br />{SITE.city}, {SITE.countryName}</p>
+      <a class="btn wa" href={whatsapp}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.2-3.6A8 8 0 1 1 8.4 19z" /><path d="M9 9.5c.3 2.2 2.3 4.3 4.6 4.8l1.2-1.1 1.7.9-.4 1.4c-3.6.4-7.4-3.3-7.4-7l1.4-.5.9 1.6z" /></svg>
+        Escríbenos por WhatsApp
+      </a>
+    </header>
+
+    {groups.map((g) => (
+      <section class="group" aria-labelledby={`g-${g.title}`}>
+        <h2 class="eyebrow" id={`g-${g.title}`}>{g.title}</h2>
+        <ul>
+          {g.items.map((it) => (
+            <li class="card">
+              <a class="main" href={it.href}>
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    {it.icon === 'box' && (<><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></>)}
+                    {it.icon === 'truck' && (<><path d="M2.5 6h11v10h-11z" /><path d="M13.5 10h4l3 3.2V16h-7" /><circle cx="6.5" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></>)}
+                    {it.icon === 'receipt' && (<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>)}
+                    {it.icon === 'code' && (<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12" />)}
+                    {it.icon === 'alarm' && (<><circle cx="12" cy="13" r="7" /><path d="M12 9.5V13l2.5 2" /><path d="M5 4L2.5 6.5M19 4l2.5 2.5" /></>)}
+                  </svg>
+                </span>
+                <span class="txt">
+                  <span class="name">{it.name}</span>
+                  <span class="blurb">{it.blurb}</span>
+                </span>
+                <span class="arr" aria-hidden="true">→</span>
+              </a>
+              {it.sub && <a class="sub mono" href={it.sub.href}>{it.sub.label} <span aria-hidden="true">→</span></a>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <footer class="foot">
+      <p>Servicios independientes, no afiliados a Shalom, Olva Courier ni SUNAT.</p>
+      <p class="mono">© {year} {SITE.name} · <a href="/es/">mathyusolutions.com</a></p>
+    </footer>
+  </main>
+</BaseLayout>
+
+<style>
+  .links {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 48px 20px 40px;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .head { text-align: center; margin-bottom: 36px; }
+  .logo {
+    display: block;
+    margin: 0 auto 18px;
+    border-radius: 22px;
+    box-shadow: var(--glow-accent);
+  }
+  .head h1 { font-size: clamp(30px, 8vw, 38px); margin: 0; }
+  .handle { color: var(--accent); font-size: 14px; margin: 8px 0 0; }
+  .tagline { color: var(--fg-dim); margin: 8px 0 22px; }
+  .wa { padding: 12px 22px; font-size: 15px; }
+  .wa svg {
+    width: 18px; height: 18px;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round;
+  }
+
+  .group { margin-top: 28px; }
+  .group h2 { margin: 0 0 12px 4px; font-weight: 500; }
+  .group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+
+  .main {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px;
+    color: var(--fg); text-decoration: none;
+  }
+  .ico {
+    flex: none;
+    display: grid; place-items: center;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: color-mix(in oklch, var(--accent), transparent 86%);
+    color: var(--accent);
+  }
+  .ico svg {
+    width: 22px; height: 22px;
+    fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+  }
+  .txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .name { font-weight: 600; font-size: 16.5px; line-height: 1.3; }
+  .blurb { color: var(--fg-dim); font-size: 14px; line-height: 1.4; }
+  .arr { color: var(--fg-muted); font-size: 18px; transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+  .main:hover .arr { transform: translateX(3px); color: var(--accent); }
+
+  .sub {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 18px 12px 76px;
+    border-top: 1px solid var(--line);
+    color: var(--accent); text-decoration: none;
+    font-size: 13px;
+  }
+  .sub:hover { background: var(--bg-elev); }
+
+  .foot { margin-top: 40px; text-align: center; color: var(--fg-muted); font-size: 13px; }
+  .foot p { margin: 6px 0; }
+  .foot a { color: var(--fg-dim); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .arr { transition: none; }
+    .card:hover { transform: none; }
+  }
+</style>

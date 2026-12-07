@@ -88,6 +88,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
+      // /links/ is the social "link in bio" page: noindex, so it stays out.
+      filter: (page) => new URL(page).pathname !== '/links/',
       i18n: {
         defaultLocale: 'es',
         locales: {
