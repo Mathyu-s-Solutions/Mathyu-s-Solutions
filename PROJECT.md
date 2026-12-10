@@ -73,7 +73,7 @@ en `src/scripts/agents/`:
 
 ## Formulario de contacto
 Sin backend: el botón **Enviar** abre el cliente de correo con un `mailto:` prellenado a
-`mathyusolutions@gmail.com`; el botón **WhatsApp** abre `wa.me`. Se configura en `src/data/site.ts`.
+`contact@mathyusolutions.com`; el botón **WhatsApp** abre `wa.me`. Se configura en `src/data/site.ts`.
 
 ## SEO incluido
 Un solo `<h1>` por página · jerarquía h1→h2→h3 · canonical · `hreflang` (es-PE/en/x-default) ·

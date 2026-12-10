@@ -6,7 +6,7 @@ export const SITE = {
   name: "Mathyu's Solutions",
   shortName: 'MS',
   url: 'https://mathyusolutions.com',
-  email: 'mathyusolutions@gmail.com',
+  email: 'contact@mathyusolutions.com',
   /** Human-readable phone */
   phone: '+51 994 283 802',
   /** E.164 for tel: links */
