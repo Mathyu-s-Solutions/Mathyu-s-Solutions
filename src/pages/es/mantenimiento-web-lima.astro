@@ -1,0 +1,524 @@
+---
+/**
+ * Landing: /es/mantenimiento-web-lima/  (MAT-43)
+ * Main keyword: "mantenimiento de páginas web en Lima". Secondary: "soporte técnico web mensual",
+ * "mantenimiento de tienda online" (keywords-landings #20–22, MAT-5).
+ * ONE call to action, repeated 3 times (hero, planes, cierre):
+ *   - Cal.com booking if CAL_URL is set (MAT-5), otherwise WhatsApp with a prefilled message.
+ *   - Both carry utm_source=web & utm_campaign=lp-mantenimiento (wa.me ignores URL params,
+ *     so the message also carries the tag "[ref: web-lp-mantenimiento-<place>]").
+ * Prices: project offer of 24/12/2026 (Plan Cuidado S/690 / Plus S/1,290 al mes, without IGV).
+ * Plan details come from the MAT-1 offer (Básico = "Cuidado", Pro = "Cuidado Plus" on the web).
+ * Items marked [confirmar con Mathyu] in the MAT-43 doc: response time of the base plan,
+ * unused hours, cancellation notice, free initial review, supported stacks.
+ * No testimonials, figures or logos. Only real, public cases (Twenty, Ciclo) presented as
+ * projects we built — NOT as Plan Cuidado clients.
+ * Self-contained: only depends on BaseLayout, Nav, Footer, ContactModal and SiteBehavior.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/mantenimiento-web-lima/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── CTA ────────────────────────────────────────────────────────────────────
+// If src/data/cta.ts (MAT-5) already exists, replace this line with:
+//   import { CAL_URL } from '../../data/cta';
+const CAL_URL = ''; // e.g. https://cal.com/<usuario>/20min
+const WHATSAPP = '51994283802';
+const UTM = { utm_source: 'web', utm_medium: 'cta', utm_campaign: 'lp-mantenimiento', utm_content: 'es' };
+
+function ctaHref(place: 'hero' | 'planes' | 'cierre'): string {
+  if (CAL_URL) {
+    const u = new URL(CAL_URL);
+    for (const [k, v] of Object.entries(UTM)) u.searchParams.set(k, v);
+    u.searchParams.set('utm_term', place);
+    return u.toString();
+  }
+  const text =
+    'Hola Mathyu, vengo de la web. Quiero que revisen mi web o tienda para el mantenimiento mensual. ' +
+    'Mi web es: ' +
+    `[ref: web-lp-mantenimiento-${place}]`;
+  // wa.me ignores utm_*; they are kept so outbound-click tracking (GA4) sees the campaign.
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}&utm_source=web&utm_campaign=lp-mantenimiento`;
+}
+const ctaLabel = CAL_URL ? 'Agenda una llamada gratis de 20 min' : 'Pide la revisión de tu web por WhatsApp';
+const ctaNote = 'Sin compromiso. Te responde Mathyu, el desarrollador que cuidará tu web.';
+const ctaAttrs = CAL_URL ? {} : { target: '_blank', rel: 'noopener' };
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = "Mantenimiento de páginas web en Lima | Mathyu's Solutions";
+const description =
+  'Mantenimiento de páginas web y tiendas online en Lima: monitoreo, respaldos, seguridad y horas de cambios cada mes. Desde S/690 al mes sin IGV.';
+
+// ── Content ────────────────────────────────────────────────────────────────
+const problems = [
+  {
+    h: 'Tu web se cae y te enteras por un cliente',
+    p: 'Un día el formulario no envía, el pago no pasa o la página no abre. Nadie te avisó, y cada hora caída son consultas y ventas que se van a la competencia.',
+  },
+  {
+    h: 'El desarrollador anterior ya no responde',
+    p: 'La web la hizo un freelance o una agencia que desapareció. No sabes dónde está el hosting, quién tiene las claves ni cómo hacer un cambio sencillo.',
+  },
+  {
+    h: 'Nadie actualiza la seguridad',
+    p: 'Plugins, temas y librerías sin actualizar desde hace meses. Es la puerta de entrada más común para hackeos, spam y páginas marcadas como peligrosas por Google.',
+  },
+];
+
+const solution = [
+  { h: 'Me entero antes que tus clientes', p: 'Monitoreo automático las 24 horas: si tu web deja de responder, me llega una alerta y empiezo a revisar.' },
+  { h: 'Todo queda a tu nombre', p: 'Hosting, dominio, código y accesos ordenados y documentados a tu nombre. Nunca más dependes de una sola persona.' },
+  { h: 'Al día y respaldada', p: 'Actualizaciones de seguridad cada mes, respaldos automáticos y restauración probada si algo sale mal.' },
+  { h: 'Cambios sin cotizar cada vez', p: 'Horas de cambios incluidas cada mes para textos, precios, productos, banners o pequeñas mejoras.' },
+];
+
+type Plan = { name: string; tag: string; price: string; desc: string; items: string[]; featured?: boolean };
+const plans: Plan[] = [
+  {
+    name: 'Plan Cuidado',
+    tag: 'Para webs y tiendas que tienen que estar siempre en línea',
+    price: 'S/690',
+    desc: 'Lo esencial para dormir tranquilo: tu web vigilada, respaldada y al día.',
+    items: [
+      'Monitoreo automático 24/7 con alertas si la web se cae.',
+      'Respaldos automáticos y restauración cuando haga falta.',
+      'Actualizaciones de seguridad de plugins, temas y librerías.',
+      'Gestión de hosting, dominio y certificado SSL (las cuentas van a tu nombre).',
+      '2 horas de cambios al mes.',
+      'Respuesta en 2 días hábiles; si la web está caída, se atiende primero.',
+      'Para tiendas: Pack Couriers de Mathyu\'s APIs (rastreo Shalom y Olva).',
+      'Resumen mensual de lo que se revisó, actualizó y respaldó.',
+    ],
+  },
+  {
+    name: 'Plan Cuidado Plus',
+    tag: 'Para negocios que venden en línea y quieren seguir mejorando',
+    price: 'S/1,290',
+    desc: 'Todo lo del Plan Cuidado, con más horas y atención prioritaria.',
+    featured: true,
+    items: [
+      'Todo lo del Plan Cuidado.',
+      '6 horas de cambios y mejoras al mes.',
+      'Respuesta en 1 día hábil.',
+      'Pack Completo de Mathyu\'s APIs: rastreo Shalom y Olva + boletas y facturas SUNAT.',
+      'Reporte mensual con velocidad, estado de seguridad y recomendaciones de mejora.',
+    ],
+  },
+];
+
+const reviewItems = [
+  'Dónde está alojada tu web, quién tiene los accesos y a nombre de quién están el dominio y el hosting.',
+  'Versiones de WordPress, plugins, temas o librerías, y si hay alertas de seguridad conocidas.',
+  'Si existen respaldos y si de verdad se pueden restaurar.',
+  'Velocidad en celular, formularios, pagos y botones de WhatsApp que no funcionan.',
+];
+
+const steps = [
+  { n: '01', h: 'Me escribes', p: 'Me envías el enlace de tu web o tienda y me cuentas qué te preocupa. En 20 minutos vemos si el Plan Cuidado tiene sentido para ti.' },
+  { n: '02', h: 'Revisión inicial', p: 'Reviso tu web sin costo y te entrego una lista corta de lo que hay que arreglar primero, en lenguaje claro.' },
+  { n: '03', h: 'Ponemos todo en orden', p: 'Ordenamos accesos a tu nombre, activamos el monitoreo y los respaldos y hacemos las primeras actualizaciones.' },
+  { n: '04', h: 'Cada mes, sin que lo pidas', p: 'Monitoreo, respaldos, actualizaciones, tus cambios del mes y un resumen de lo que se hizo.' },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '¿Cuánto cuesta el mantenimiento de una página web en Lima?',
+    a: 'El Plan Cuidado cuesta S/690 al mes sin IGV e incluye monitoreo 24/7, respaldos, actualizaciones de seguridad, gestión de hosting y dominio y 2 horas de cambios al mes. El Plan Cuidado Plus cuesta S/1,290 al mes sin IGV, con 6 horas de cambios, respuesta en 1 día hábil y reporte mensual con recomendaciones. Si pagas el año por adelantado, un mes es gratis.',
+  },
+  {
+    q: '¿Mantienen páginas web que hizo otra persona o agencia?',
+    a: 'Sí, es uno de los casos más comunes. Antes de empezar hago una revisión inicial sin costo del código, el hosting y los accesos. Si la web está muy desactualizada o tiene fallas que superan las horas del plan, te cotizo la puesta al día por separado, a precio cerrado, antes de tocar nada.',
+  },
+  {
+    q: '¿Hay permanencia mínima?',
+    a: 'Sí, el plan se contrata por un mínimo de 3 meses, que es el tiempo que toma poner en orden una web y ver resultados. Después sigue mes a mes y puedes cancelar avisando con 30 días de anticipación. Al cancelar te entrego todos los accesos y respaldos.',
+  },
+  {
+    q: '¿Qué pasa si mi web se cae?',
+    a: 'El monitoreo revisa tu web cada pocos minutos, las 24 horas. Si deja de responder, me llega una alerta y una caída tiene prioridad sobre cualquier otro pedido. Los cambios normales se responden en 2 días hábiles con el Plan Cuidado y en 1 día hábil con el Plus.',
+  },
+  {
+    q: '¿Atienden 24/7?',
+    a: 'El monitoreo y los respaldos funcionan las 24 horas, todos los días. La atención es en días hábiles, en horario de oficina de Lima, con prioridad para las caídas. Preferimos prometerte tiempos que sí podemos cumplir.',
+  },
+  {
+    q: '¿Qué pasa con las horas que no uso en el mes?',
+    a: 'Las horas de cambios son del mes y no se acumulan. Si un mes necesitas más, te digo antes cuánto tomaría y lo apruebas por escrito antes de empezar. Si siempre te faltan horas, probablemente te conviene el Plus.',
+  },
+  {
+    q: '¿El hosting y el dominio están incluidos?',
+    a: 'Incluye la gestión: renovaciones, configuración, certificado SSL, correos del dominio y migraciones cuando hagan falta. El pago al proveedor de hosting y dominio lo haces tú y las cuentas quedan a tu nombre, así nunca pierdes el control de tu web.',
+  },
+  {
+    q: '¿Sirve para tiendas online?',
+    a: 'Sí. Cuidamos que el catálogo, el carrito y los pagos con Culqi, Niubiz, Izipay o Yape sigan funcionando después de cada actualización. Además, los planes incluyen Mathyu\'s APIs para el rastreo de envíos con Shalom y Olva y, en el Plus, la emisión de boletas y facturas electrónicas SUNAT.',
+  },
+  {
+    q: '¿Con qué tecnologías trabajan?',
+    a: 'WordPress y WooCommerce, sitios hechos con React, Next.js o Astro, backends en Node.js y apps para iPhone y Android, alojados en hostings compartidos o en AWS, Azure y Google Cloud. Si tu web usa otra tecnología, te lo digo con franqueza en la revisión inicial.',
+  },
+  {
+    q: '¿Y si necesito un cambio grande o una función nueva?',
+    a: 'Los cambios que no entran en las horas del mes, como un rediseño o una función nueva, se cotizan aparte a precio cerrado. Siendo cliente del Plan Cuidado, ya conozco tu web, así que se estima más rápido y sin sorpresas.',
+  },
+];
+
+// ── Structured data (Service + FAQPage + BreadcrumbList) ───────────────────
+const monthly = (price: number) => ({
+  '@type': 'UnitPriceSpecification',
+  price,
+  priceCurrency: 'PEN',
+  valueAddedTaxIncluded: false,
+  unitCode: 'MON',
+  unitText: 'mes',
+  referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+});
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: 'Mantenimiento web y soporte mensual en Lima',
+      description,
+      serviceType: 'Mantenimiento de páginas web, tiendas online y sistemas a medida',
+      url: pageUrl,
+      provider: { '@id': `${ORIGIN}/#organization` },
+      areaServed: [
+        { '@type': 'City', name: 'Lima' },
+        { '@type': 'Country', name: 'Perú' },
+      ],
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: pageUrl,
+        servicePhone: '+51994283802',
+        availableLanguage: ['es'],
+      },
+      offers: [
+        {
+          '@type': 'Offer',
+          name: 'Plan Cuidado',
+          description: 'Monitoreo 24/7, respaldos, actualizaciones de seguridad, gestión de hosting y dominio y 2 horas de cambios al mes.',
+          price: '690',
+          priceCurrency: 'PEN',
+          priceSpecification: monthly(690),
+          availability: 'https://schema.org/InStock',
+          url: `${pageUrl}#planes`,
+        },
+        {
+          '@type': 'Offer',
+          name: 'Plan Cuidado Plus',
+          description: 'Todo lo del Plan Cuidado, 6 horas de cambios al mes, respuesta en 1 día hábil y reporte mensual con recomendaciones.',
+          price: '1290',
+          priceCurrency: 'PEN',
+          priceSpecification: monthly(1290),
+          availability: 'https://schema.org/InStock',
+          url: `${pageUrl}#planes`,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Mantenimiento web en Lima', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="lp-mant">
+    <!-- HERO -->
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="lp-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Mantenimiento web en Lima</span>
+        </nav>
+        <span class="eyebrow mono">Mantenimiento y soporte mensual · Lima, Perú</span>
+        <h1 class="lp-h1">Mantenimiento de páginas web en Lima, con soporte mensual</h1>
+        <p class="lead">
+          Me encargo de que tu web, tienda online o sistema siga funcionando, seguro y al día, con horas de cambios cada
+          mes. Sirve también si tu web la hizo otra persona: la reviso primero y te digo qué arreglar.
+        </p>
+        <p class="lp-from mono">Plan Cuidado S/690/mes · Plan Cuidado Plus S/1,290/mes · precios sin IGV</p>
+        <div class="hero-cta">
+          <a class="btn" href={ctaHref('hero')} {...ctaAttrs} data-cta="lp-mantenimiento-hero">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="lp-note">{ctaNote}</p>
+        <ul class="lp-pills" aria-label="Qué incluye">
+          <li>Monitoreo 24/7</li><li>Respaldos automáticos</li><li>Actualizaciones de seguridad</li><li>Horas de cambios cada mes</li><li>WordPress · WooCommerce · Next.js</li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- PROBLEMA -->
+    <section class="block" aria-labelledby="lp-problema">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">El problema</span>
+            <h2 id="lp-problema">Una web sin mantenimiento falla justo cuando más la necesitas.</h2>
+          </div>
+        </div>
+        <div class="lp-grid3">
+          {problems.map((x) => (
+            <article class="lp-card">
+              <h3>{x.h}</h3>
+              <p>{x.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUCIÓN -->
+    <section class="block" aria-labelledby="lp-solucion">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">La solución</span>
+            <h2 id="lp-solucion">Un desarrollador que cuida tu web todos los meses.</h2>
+          </div>
+          <p class="desc">
+            Tú te ocupas de tu negocio. Yo vigilo, actualizo, respaldo y hago los cambios que necesitas, con un precio fijo
+            al mes.
+          </p>
+        </div>
+        <div class="lp-grid2">
+          {solution.map((x) => (
+            <article class="lp-card">
+              <h3>{x.h}</h3>
+              <p>{x.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANES -->
+    <section class="block" id="planes" aria-labelledby="lp-planes">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Planes y precios</span>
+            <h2 id="lp-planes">Dos planes, precio fijo al mes.</h2>
+          </div>
+          <p class="desc">Precios sin IGV. Mínimo 3 meses; después, mes a mes. Pago anual: un mes gratis.</p>
+        </div>
+        <div class="lp-plans">
+          {plans.map((pl) => (
+            <div class={pl.featured ? 'plan featured' : 'plan'} data-badge={pl.featured ? 'Plus' : undefined}>
+              <h3>{pl.name}</h3>
+              <span class="tag">{pl.tag}</span>
+              <div class="price">{pl.price} <small>/ mes sin IGV</small></div>
+              <p class="pdesc">{pl.desc}</p>
+              <ul>
+                {pl.items.map((m) => <li>{m}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div class="lp-price-cta">
+          <a class="btn" href={ctaHref('planes')} {...ctaAttrs} data-cta="lp-mantenimiento-planes">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+          <p class="lp-small">
+            ¿Todavía no tienes tienda online? Mira cómo hacemos
+            <a href="/es/tienda-online-peru/">tiendas online con Culqi, Niubiz, Izipay y Yape</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVISIÓN INICIAL -->
+    <section class="block" aria-labelledby="lp-revision">
+      <div class="wrap">
+        <div class="lp-review">
+          <div>
+            <span class="eyebrow mono">¿Tu web la hizo otra persona?</span>
+            <h2 id="lp-revision">Empezamos con una revisión inicial sin costo.</h2>
+            <p>
+              Antes de que pagues nada, reviso tu web y te entrego una lista corta y en lenguaje claro de lo que hay que
+              arreglar primero. Si necesita una puesta al día que supera las horas del plan, te la cotizo aparte, a precio
+              cerrado.
+            </p>
+          </div>
+          <ul class="lp-check">
+            {reviewItems.map((m) => <li>{m}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO EMPEZAMOS -->
+    <section class="block" aria-labelledby="lp-pasos">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Cómo empezamos</span>
+            <h2 id="lp-pasos">De la primera revisión a una web cuidada, en cuatro pasos.</h2>
+          </div>
+        </div>
+        <ol class="lp-steps lp-steps-grid">
+          {steps.map((s) => (
+            <li>
+              <span class="mono">{s.n}</span>
+              <div><h3>{s.h}</h3><p>{s.p}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- PROYECTOS REALES -->
+    <section class="block" aria-labelledby="lp-casos">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Proyectos reales</span>
+            <h2 id="lp-casos">Webs que construimos y que puedes abrir hoy.</h2>
+          </div>
+        </div>
+        <div class="lp-grid2">
+          <article class="lp-card">
+            <h3><a href="/es/casos/twenty/">Twenty</a></h3>
+            <p>Tienda online de moda urbana de Gamarra con Culqi, Yape, Plin y envíos por Shalom y Olva.</p>
+          </article>
+          <article class="lp-card">
+            <h3><a href="/es/casos/ciclo/">Ciclo</a></h3>
+            <p>Web corporativa rápida con una página por servicio para posicionar en Google.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIÉN LO HACE -->
+    <section class="block" aria-labelledby="lp-quien">
+      <div class="wrap">
+        <div class="lp-who">
+          <span class="eyebrow mono">Quién cuida tu web</span>
+          <h2 id="lp-quien">Un desarrollador senior, no un call center.</h2>
+          <p>
+            Mathyu Cardozo, fundador de Mathyu's Solutions, tiene más de 6 años como desarrollador senior, con experiencia en
+            banca, telecom, IA en producción y empresas de EE.UU. Es quien revisa tu web, hace los cambios y te responde, y
+            suma especialistas de confianza cuando el alcance lo pide. Conoce otros
+            <a href="/es/casos/">proyectos que hemos construido</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="block" id="faq" aria-labelledby="lp-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">FAQ</span>
+            <h2 id="lp-faq">Preguntas frecuentes sobre el mantenimiento web</h2>
+          </div>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="block" aria-labelledby="lp-cierre">
+      <div class="wrap">
+        <div class="lp-close">
+          <h2 id="lp-cierre">¿Cuándo fue la última vez que alguien revisó tu web?</h2>
+          <p>Envíame el enlace. Te digo sin costo qué está bien, qué está en riesgo y qué plan te conviene.</p>
+          <a class="btn" href={ctaHref('cierre')} {...ctaAttrs} data-cta="lp-mantenimiento-cierre">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+          <p class="lp-note">{ctaNote}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<style>
+  .lp-crumbs { font-size: 12px; color: var(--fg-muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .lp-crumbs a { color: var(--fg-dim); text-decoration: none; }
+  .lp-crumbs a:hover { color: var(--accent); }
+  .lp-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 20ch; }
+  .lp-from { margin: 0 0 22px; font-size: 14px; color: var(--accent); }
+  .lp-note { margin: 14px 0 0; font-size: 13px; color: var(--fg-muted); }
+  .lp-pills { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .lp-pills li { font-family: var(--font-mono); font-size: 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--fg-dim); }
+  .lp-grid2, .lp-grid3 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .lp-grid2 { grid-template-columns: repeat(2, 1fr); }
+  .lp-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .lp-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .lp-card h3 a { color: inherit; }
+  .lp-card h3 a:hover { color: var(--accent); }
+  .lp-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .lp-mant .desc a, .lp-who a, .lp-small a { color: var(--accent); }
+  .lp-who { background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--r); padding: 40px; }
+  .lp-who h2 { margin: 10px 0 14px; }
+  .lp-who p { color: var(--fg-dim); max-width: 70ch; line-height: 1.6; margin: 0; }
+  .lp-small { font-size: 13px; color: var(--fg-muted); }
+  .lp-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+  .lp-price-cta { margin-top: 32px; text-align: center; }
+  .lp-price-cta .lp-small { max-width: 64ch; margin: 16px auto 0; line-height: 1.6; }
+  .lp-review { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; border: 1px solid var(--line); border-radius: var(--r); padding: 40px; background: var(--bg-card); }
+  .lp-review h2 { margin: 10px 0 14px; }
+  .lp-review p { color: var(--fg-dim); line-height: 1.6; margin: 0; }
+  .lp-check { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .lp-check li { position: relative; padding-left: 28px; color: var(--fg-dim); line-height: 1.55; font-size: 15px; }
+  .lp-check li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--accent); font-family: var(--font-mono); }
+  .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+  .lp-steps-grid { grid-template-columns: repeat(4, 1fr); }
+  .lp-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .lp-steps .mono { color: var(--accent); font-size: 14px; padding-top: 3px; }
+  .lp-steps h3 { margin: 0 0 6px; font-size: 18px; }
+  .lp-steps p { margin: 0; color: var(--fg-dim); line-height: 1.6; }
+  .lp-close { text-align: center; border: 1px solid var(--line); border-radius: var(--r); padding: 56px 28px; background: var(--bg-card); }
+  .lp-close h2 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px); margin: 0 0 14px; }
+  .lp-close p { color: var(--fg-dim); max-width: 56ch; margin: 0 auto 24px; }
+  .lp-close .lp-note { margin-top: 14px; }
+  @media (max-width: 1020px) {
+    .lp-steps-grid { grid-template-columns: repeat(2, 1fr); }
+    .lp-review { grid-template-columns: 1fr; gap: 24px; }
+  }
+  @media (max-width: 720px) {
+    .lp-grid2, .lp-grid3, .lp-plans, .lp-steps-grid { grid-template-columns: 1fr; }
+    .lp-who, .lp-review { padding: 28px; }
+    .hero-cta .btn, .lp-close .btn, .lp-price-cta .btn { width: 100%; justify-content: center; }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+/**
+ * MAT-113 (section id stays "testi" for the agents guide; #clientes/#clients anchor inside) · "04 · Clientes reales" / "04 · Real clients"
+ * Replaces the old testimonials section. Text-only cards (no logos), each linking
+ * to the live site. Self-contained: language comes from the URL (/en/... = English),
+ * so it works with or without a `lang` prop. Reuses the site's classes
+ * (block, wrap, section-head, eyebrow mono, reveal, desc) and CSS variables.
+ */
+const lang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
+
+const copy = {
+  es: {
+    id: 'clientes',
+    eyebrow: '04 · Clientes reales',
+    title: 'Negocios reales que ya usan lo que construimos.',
+    desc: 'En vez de frases sueltas, preferimos mostrarte proyectos que puedes abrir hoy mismo.',
+    visit: 'Abrir sitio',
+    items: [
+      { name: 'Twenty', meta: 'Moda urbana · Perú', text: 'Tienda online para una marca de moda urbana de Gamarra: pagos con tarjeta, Yape y Plin, y envíos a todo el Perú.', url: 'https://twentymoda.com', host: 'twentymoda.com' },
+      { name: 'Ciclo', meta: 'Economía circular · Perú', text: 'Página web para la gestión de residuos de construcción y ecomateriales.', url: 'https://ciclo.com.pe', host: 'ciclo.com.pe' },
+      { name: 'Parco dei Colori', meta: 'Turismo · Italia', text: 'Sitio bilingüe (IT/EN) con reservas, suscripciones y galería.', url: 'https://parcodeicolori.it', host: 'parcodeicolori.it' },
+      { name: 'I Selvatici', meta: 'Gastronomía · Italia', text: 'Sitio bilingüe (IT/EN) con agenda de eventos y reservas por WhatsApp.', url: 'https://selvatici.vercel.app', host: 'selvatici.vercel.app' },
+    ],
+  },
+  en: {
+    id: 'clients',
+    eyebrow: '04 · Real clients',
+    title: 'Real businesses already using what we built.',
+    desc: "Instead of loose quotes, we'd rather show you projects you can open right now.",
+    visit: 'Open site',
+    items: [
+      { name: 'Twenty', meta: 'Streetwear · Peru', text: 'Online store for a Peruvian streetwear brand: card, Yape and Plin payments, and shipping across Peru.', url: 'https://twentymoda.com', host: 'twentymoda.com' },
+      { name: 'Ciclo', meta: 'Circular economy · Peru', text: 'Website for construction waste management and eco-materials.', url: 'https://ciclo.com.pe', host: 'ciclo.com.pe' },
+      { name: 'Parco dei Colori', meta: 'Tourism · Italy', text: 'Bilingual (IT/EN) website with bookings, subscriptions and gallery.', url: 'https://parcodeicolori.it', host: 'parcodeicolori.it' },
+      { name: 'I Selvatici', meta: 'Food · Italy', text: 'Bilingual (IT/EN) website with an events calendar and WhatsApp bookings.', url: 'https://selvatici.vercel.app', host: 'selvatici.vercel.app' },
+    ],
+  },
+}[lang];
+---
+<section class="block" id="testi" aria-labelledby="clients-title">
+  <span id={copy.id} class="rc-legacy-anchor" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow mono"><span>{copy.eyebrow}</span></span>
+        <h2 id="clients-title">{copy.title}</h2>
+      </div>
+      <p class="desc">{copy.desc}</p>
+    </div>
+
+    <ul class="rc-grid" role="list">
+      {copy.items.map((it) => (
+        <li class="rc-card reveal">
+          <h3>{it.name}</h3>
+          <span class="rc-meta mono">{it.meta}</span>
+          <p>{it.text}</p>
+          <a
+            class="rc-link mono"
+            href={it.url}
+            target="_blank"
+            rel="noopener"
+            data-cta={`clients-${it.host}`}
+            aria-label={`${copy.visit}: ${it.name} (${it.host})`}
+          >
+            {it.host} <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rc-legacy-anchor { position: relative; top: -80px; display: block; height: 0; }
+  .rc-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .rc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--bg-card);
+  }
+  .rc-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .rc-meta { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+  .rc-card p { margin: 0; color: var(--fg-dim); line-height: 1.55; flex: 1; }
+  .rc-link { color: var(--accent); font-size: 14px; text-decoration: none; }
+  .rc-link:hover, .rc-link:focus-visible { text-decoration: underline; }
+  @media (max-width: 1024px) { .rc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .rc-grid { grid-template-columns: 1fr; } }
+</style>

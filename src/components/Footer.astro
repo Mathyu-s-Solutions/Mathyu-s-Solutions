@@ -52,6 +52,22 @@ const guidesLabel = lang === 'es' ? 'Guías' : 'Guides';
           {services.map((s) => (
             <li><a href={s.href} data-i18n={s.key}>{tt(s.key)}</a></li>
           ))}
+          {lang === 'es' ? (
+            <Fragment>
+              <li><a href="/es/tienda-online-peru/">Tienda online con Yape y Culqi</a></li>
+              <li><a href="/es/tienda-online-a-medida/">Tienda online a medida</a></li>
+              <li><a href="/es/shopify-peru/">Shopify Perú Listo</a></li>
+              <li><a href="/es/desarrollo-mvp-peru/">MVP para startups</a></li>
+              <li><a href="/es/chatbot-whatsapp-peru/">Chatbot de WhatsApp con IA</a></li>
+              <li><a href="/es/mantenimiento-web-lima/">Mantenimiento web en Lima</a></li>
+              <li><a href="/es/herramientas-gratis/">Herramientas gratis</a></li>
+            </Fragment>
+          ) : (
+            <Fragment>
+              <li><a href="/en/custom-online-store/">Custom online store</a></li>
+              <li><a href="/en/shopify-peru/">Shopify Peru Ready</a></li>
+            </Fragment>
+          )}
         </ul>
       </div>
       <div>
@@ -66,6 +82,8 @@ const guidesLabel = lang === 'es' ? 'Guías' : 'Guides';
       <div>
         <h3>{PRODUCTS_UI[lang].footer}</h3>
         <ul>
+          <li><a href={`${home}apis/`}>Mathyu's APIs</a></li>
+          {lang === 'es' && <li><a href="/es/facturacion-electronica-api-peru/">Facturación electrónica por API</a></li>}
           {PRODUCTS.map((p) => (
             <li><a href={p.href}>{p.short[lang]}</a></li>
           ))}

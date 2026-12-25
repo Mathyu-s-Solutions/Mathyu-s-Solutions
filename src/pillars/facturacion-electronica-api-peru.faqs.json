@@ -1,0 +1,26 @@
+[
+  {
+    "q": "¿Qué es la facturación electrónica por API?",
+    "a": "Es emitir boletas, facturas y notas desde tu propio sistema enviando los datos a un servicio que arma, firma y envía el comprobante a SUNAT, y te devuelve el XML, el CDR y el PDF."
+  },
+  {
+    "q": "¿Puedo emitir facturas electrónicas gratis en Perú?",
+    "a": "Sí, a mano desde el portal de SUNAT (SEE-SOL). Para emitir por API sin pagar puedes usar una librería open source y mantenerla tú, o probar gratis en el entorno beta de un proveedor."
+  },
+  {
+    "q": "¿Qué diferencia hay entre OSE y PSE?",
+    "a": "El OSE valida los comprobantes en nombre de SUNAT. El PSE los emite por cuenta del contribuyente. Una API es solo la forma técnica de conectarte y puede pertenecer a cualquiera de los dos o a un servicio que envía con las credenciales de tu empresa."
+  },
+  {
+    "q": "¿Mathyu's APIs es un OSE o un PSE?",
+    "a": "No. Es una API independiente que envía los comprobantes con las credenciales de tu empresa, hoy en beta. No ofrecemos homologación ni certificación OSE/PSE."
+  },
+  {
+    "q": "¿Necesito certificado digital para emitir por API?",
+    "a": "Para probar en beta, no. Para emitir comprobantes reales, sí."
+  },
+  {
+    "q": "¿Cuánto cuesta emitir comprobantes por API en Perú?",
+    "a": "Según los precios públicos consultados el 24/12/2026, entre S/0.02 y S/0.14 por comprobante en los planes con API que publican precio y cantidad de comprobantes. Revisa siempre si el precio incluye IGV y cuánto cuesta el excedente."
+  }
+]

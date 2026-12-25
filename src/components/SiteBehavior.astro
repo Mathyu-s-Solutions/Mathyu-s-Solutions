@@ -193,12 +193,15 @@ const techDict = audienceDict(lang, 'tech');
     const company = field(form, 'company');
     const service = field(form, 'service');
     const msg = field(form, 'msg');
-    const subject = (LANG === 'es' ? 'Nuevo proyecto — ' : 'New project — ') + (name || email || 'Web');
+    const referral = field(form, 'referral'); // MAT-14
+    const subject = (referral ? (LANG === 'es' ? '[Referido] ' : '[Referral] ') : '') +
+      (LANG === 'es' ? 'Nuevo proyecto — ' : 'New project — ') + (name || email || 'Web');
     const lines: string[] = [];
     if (name) lines.push((LANG === 'es' ? 'Nombre: ' : 'Name: ') + name);
     if (email) lines.push('Email: ' + email);
     if (company) lines.push((LANG === 'es' ? 'Empresa: ' : 'Company: ') + company);
     if (service) lines.push((LANG === 'es' ? 'Servicio: ' : 'Service: ') + service);
+    if (referral) lines.push((LANG === 'es' ? 'Recomendado por: ' : 'Referred by: ') + referral);
     if (msg) { lines.push(''); lines.push(msg); }
     return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
   }

@@ -1,0 +1,160 @@
+---
+/**
+ * MAT-26 (from MAT-5 PricingPeru): fixed-price offers per solution, shown right
+ * after the general plans. Prices decided by the CEO on 24/12/2026, all WITHOUT IGV:
+ *   Tienda Pro S/9,500 (Plus S/13,900) · MVP S/18,500 (Sprint de validación S/3,700)
+ *   Chatbot IA S/7,500 + S/450/mes · Plan Cuidado S/690 / S/1,290 al mes.
+ * Each card has ONE action: WhatsApp with the keyword the CMO approved (MAT-116/121),
+ * tagged with data-cta so the GA4 listener (MAT-97) can count it.
+ * "Ver detalles" goes to the ES landing of that offer (EN: the service page).
+ */
+import type { Lang } from '../i18n/utils';
+import { SITE } from '../data/site';
+import { SHOPIFY, SHOPIFY_PATHS } from '../data/shopifyPeru';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const wa = (text: string) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+
+type Offer = {
+  id: string; name: string; tag: string; price: string; unit: string; alt: string;
+  desc: string; features: string[]; msg: string; cta: string; href: string; featured?: boolean;
+  anchor?: string; footnote?: string;
+};
+
+const offers: Offer[] = [
+  {
+    // MAT-51 · numbers from data/shopifyPeru.ts (validated by Ventas, MAT-49).
+    id: 'shopify', anchor: es ? 'shopify-peru-listo' : 'shopify-peru-ready',
+    name: es ? 'Shopify Perú Listo' : 'Shopify Peru Ready',
+    tag: es ? 'Paquete Shopify' : 'Shopify package',
+    price: SHOPIFY.priceLabel, unit: es ? 'proyecto' : 'project',
+    alt: es ? `Lista en ${SHOPIFY.weeks} semanas` : `Ready in ${SHOPIFY.weeks} weeks`,
+    desc: es ? 'Tu tienda Shopify lista para vender en Perú desde el primer día.' : 'Your Shopify store, ready to sell in Peru from day one.',
+    features: es
+      ? ['Pagos con tarjeta, Yape y Plin (Culqi o Izipay)*', 'Envíos Shalom y Olva con seguimiento', 'Boleta electrónica SUNAT automática', 'Hasta 50 productos cargados']
+      : ['Card, Yape and Plin payments (Culqi or Izipay)*', 'Shalom and Olva shipping with tracking', 'Automatic SUNAT e-receipts', 'Up to 50 products loaded'],
+    footnote: es
+      ? '*Yape y Plin según la app de la pasarela disponible en Shopify; lo verificamos antes de empezar. La suscripción de Shopify la paga el cliente. El seguimiento y la boleta usan Mathyu\'s APIs, con mensualidad aparte.'
+      : '*Yape and Plin depend on the payment gateway app available on Shopify; we check it before we start. The Shopify subscription is paid by the client. Tracking and e-receipts run on Mathyu\'s APIs, billed monthly.',
+    msg: 'SHOPIFY',
+    cta: es ? 'Escribir SHOPIFY' : 'Message SHOPIFY',
+    href: es ? SHOPIFY_PATHS.es : SHOPIFY_PATHS.en,
+  },
+  {
+    id: 'tienda', featured: true,
+    name: es ? 'Tienda Pro' : 'Store Pro',
+    tag: es ? 'Tienda online' : 'Online store',
+    price: 'S/9,500', unit: es ? 'proyecto' : 'project',
+    alt: 'Plus: S/13,900',
+    desc: es ? 'Tu tienda online lista para cobrar con los medios que usa el cliente peruano.' : 'Your online store ready to take the payments Peruvian customers use.',
+    features: es
+      ? ['Pagos con tarjeta, Yape y Plin (Culqi, Niubiz o Izipay)', 'Envíos con Shalom y Olva', 'Libro de reclamaciones y SEO técnico']
+      : ['Card, Yape and Plin payments (Culqi, Niubiz or Izipay)', 'Shipping with Shalom and Olva', 'Complaints book and technical SEO'],
+    msg: es ? 'TIENDA - Quiero saber cuánto costaría mi tienda online' : 'STORE - I want a quote for my online store',
+    cta: es ? 'Escribir TIENDA' : 'Message STORE',
+    href: es ? '/es/tienda-online-peru/' : '/en/web-development/',
+  },
+  {
+    id: 'mvp',
+    name: 'MVP',
+    tag: es ? 'App o plataforma' : 'App or platform',
+    price: 'S/18,500', unit: es ? 'proyecto' : 'project',
+    alt: es ? 'Sprint de validación: S/3,700' : 'Validation sprint: S/3,700',
+    desc: es ? 'De la idea a un producto real en manos de tus primeros usuarios.' : 'From idea to a real product in the hands of your first users.',
+    features: es
+      ? ['Web o app móvil (iOS y Android)', 'Login, pagos y panel de administración', 'Avances visibles cada semana']
+      : ['Web or mobile app (iOS and Android)', 'Login, payments and admin panel', 'Visible progress every week'],
+    msg: 'MVP',
+    cta: es ? 'Escribir MVP' : 'Message MVP',
+    href: es ? '/es/desarrollo-mvp-peru/' : '/en/mobile-app-development/',
+  },
+  {
+    id: 'chatbot',
+    name: es ? 'Chatbot IA' : 'AI Chatbot',
+    tag: es ? 'WhatsApp y web' : 'WhatsApp and web',
+    price: 'S/7,500', unit: es ? '+ S/450 / mes' : '+ S/450 / month',
+    alt: es ? 'Responde con la información de tu negocio' : 'Answers with your business data',
+    desc: es ? 'Responde, califica y agenda clientes por WhatsApp aunque estés ocupado.' : 'Answers, qualifies and books customers on WhatsApp while you are busy.',
+    features: es
+      ? ['Entrenado con tu catálogo, precios y preguntas frecuentes', 'Pasa la conversación a una persona cuando hace falta', 'Mensualidad: hosting, monitoreo y mejoras']
+      : ['Trained on your catalog, prices and FAQs', 'Hands off to a human when needed', 'Monthly fee: hosting, monitoring and improvements'],
+    msg: es ? 'IA - Quiero un chatbot de WhatsApp para mi negocio' : 'AI - I want a WhatsApp chatbot for my business',
+    cta: es ? 'Escribir IA' : 'Message AI',
+    href: es ? '/es/chatbot-whatsapp-peru/' : '/en/ai-software-development/',
+  },
+  {
+    id: 'cuidado',
+    name: es ? 'Plan Cuidado' : 'Care Plan',
+    tag: es ? 'Mantenimiento' : 'Maintenance',
+    price: 'S/690', unit: es ? '/ mes' : '/ month',
+    alt: es ? 'Plus: S/1,290 / mes' : 'Plus: S/1,290 / month',
+    desc: es ? 'Tu web o sistema funcionando, sin que tengas que preocuparte.' : 'Your site or system running, worry-free.',
+    features: es
+      ? ['Monitoreo y respaldos automáticos', 'Actualizaciones de seguridad', 'Horas de mejoras cada mes']
+      : ['Monitoring and automatic backups', 'Security updates', 'Improvement hours every month'],
+    msg: es ? 'CUIDADO - Quiero el Plan Cuidado para mi web' : 'CARE - I want a maintenance plan for my website',
+    cta: es ? 'Escribir CUIDADO' : 'Message CARE',
+    href: es ? '/es/mantenimiento-web-lima/' : '/en/cloud-devops/',
+  },
+];
+---
+<section class="block" id={es ? 'soluciones' : 'solutions'} aria-labelledby="sol-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow mono">{es ? 'Precio cerrado por solución' : 'Fixed price per solution'}</span>
+        <h2 id="sol-h">{es ? '¿Ya sabes lo que necesitas? Estos son los precios.' : 'Know what you need? Here are the prices.'}</h2>
+      </div>
+      <p class="desc">
+        {es
+          ? 'Las soluciones que más piden mis clientes en Perú, con precio cerrado. Escríbeme la palabra clave por WhatsApp y te respondo yo.'
+          : 'The solutions my clients in Peru ask for most, at a fixed price. Send me the keyword on WhatsApp and I will answer personally.'}
+      </p>
+    </div>
+
+    <div class="pricing sol-4">
+      {offers.map((p) => (
+        <div class={`plan reveal${p.featured ? ' featured' : ''}`} id={p.anchor} data-badge={p.featured ? (es ? 'Más pedido' : 'Most requested') : undefined}>
+          <h3>{p.name}</h3>
+          <span class="tag">{p.tag}</span>
+          <div class="price">{p.price} <small>{p.unit}</small></div>
+          <p class="sol-alt mono">{p.alt}</p>
+          <p class="pdesc">{p.desc}</p>
+          <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
+          {p.footnote && <p class="sol-foot">{p.footnote}</p>}
+          <div class="cta">
+            <a class={p.featured ? 'btn' : 'btn btn-secondary'} href={wa(p.msg)} target="_blank" rel="noopener"
+              data-cta={`pricing-wa-${p.id}-${lang}`} data-cta-location="home-pricing-solutions">
+              <span>{p.cta}</span><span class="arr" aria-hidden="true">→</span>
+            </a>
+            <a class="sol-more" href={p.href}>{es ? 'Ver detalles' : 'Details'} →</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="sol-note">
+      {es
+        ? 'Precios en soles, sin IGV. El alcance final se confirma por escrito antes de empezar.'
+        : 'Prices in Peruvian soles (PEN), excluding IGV (VAT). Final scope is confirmed in writing before we start.'}
+    </p>
+  </div>
+</section>
+
+<style>
+  /* 5 cards. Desktop: the two stores (Shopify + Tienda Pro) share row 1, the other three row 2. */
+  .sol-4 { grid-template-columns: repeat(6, 1fr); }
+  .sol-4 > .plan { grid-column: span 2; scroll-margin-top: 96px; }
+  .sol-4 > .plan:nth-child(-n + 2) { grid-column: span 3; }
+  @media (max-width: 1100px) {
+    .sol-4 { grid-template-columns: repeat(2, 1fr); }
+    .sol-4 > .plan, .sol-4 > .plan:nth-child(-n + 2) { grid-column: auto; }
+    .sol-4 > .plan:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) { .sol-4 { grid-template-columns: 1fr; } }
+  .sol-alt { font-size: 12px; color: var(--accent); margin: 0 0 14px; }
+  .sol-more { display: block; text-align: center; margin-top: 10px; font-size: 13px; color: var(--fg-dim); }
+  .sol-foot { margin: -14px 0 22px; font-size: 12px; line-height: 1.45; color: var(--fg-muted); }
+  .sol-note { margin-top: 22px; text-align: center; color: var(--fg-muted); font-size: 13px; }
+</style>

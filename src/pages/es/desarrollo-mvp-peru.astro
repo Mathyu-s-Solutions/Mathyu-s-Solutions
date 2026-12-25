@@ -1,0 +1,441 @@
+---
+/**
+ * Landing: /es/desarrollo-mvp-peru/  (MAT-37)
+ * Main keyword: "desarrollo de MVP en Perú". Secondary: "desarrollo de apps Lima",
+ * "desarrollo de aplicaciones a medida Lima". ("hacer una app para mi negocio" stays on
+ * /es/desarrollo-de-apps/ to avoid cannibalization; it is only mentioned in body copy here.)
+ * ONE call to action, repeated 3 times (hero, precio, cierre):
+ *   - Cal.com booking if CAL_URL is set (MAT-5), otherwise WhatsApp with a prefilled message.
+ *   - Both carry utm_source=web & utm_campaign=lp-mvp (wa.me ignores URL params,
+ *     so the message also carries the tag "[ref: web-lp-mvp-<place>]").
+ * Prices: project offer of 24/12/2026 (MVP S/18,500 · Sprint de validación S/3,700, without IGV).
+ * No testimonials, figures or logos. Only real, public cases: Parco dei Colori (client)
+ * and Calarmi (own product published on the App Store).
+ * Self-contained: only depends on BaseLayout, Nav, Footer, ContactModal and SiteBehavior.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/desarrollo-mvp-peru/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── CTA ────────────────────────────────────────────────────────────────────
+// If src/data/cta.ts (MAT-5) already exists, replace this line with:
+//   import { CAL_URL } from '../../data/cta';
+const CAL_URL = ''; // e.g. https://cal.com/<usuario>/20min
+const WHATSAPP = '51994283802';
+const UTM = { utm_source: 'web', utm_medium: 'cta', utm_campaign: 'lp-mvp', utm_content: 'es' };
+
+function ctaHref(place: 'hero' | 'precio' | 'cierre'): string {
+  if (CAL_URL) {
+    const u = new URL(CAL_URL);
+    for (const [k, v] of Object.entries(UTM)) u.searchParams.set(k, v);
+    u.searchParams.set('utm_term', place);
+    return u.toString();
+  }
+  const text =
+    'Hola Mathyu, vengo de la web. Tengo una idea de app o plataforma y quiero validarla o construir el MVP. ' +
+    `[ref: web-lp-mvp-${place}]`;
+  // wa.me ignores utm_*; they are kept so outbound-click tracking (GA4) sees the campaign.
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}&utm_source=web&utm_campaign=lp-mvp`;
+}
+const ctaLabel = CAL_URL ? 'Agenda una llamada gratis de 20 min' : 'Cuéntame tu idea por WhatsApp';
+const ctaNote = 'Sin compromiso. Hablas directo con Mathyu, la persona que construye tu producto.';
+const ctaAttrs = CAL_URL ? {} : { target: '_blank', rel: 'noopener' };
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = "Desarrollo de MVP y apps en Perú | Mathyu's Solutions";
+const description =
+  'Desarrollo de MVP y apps en Lima: valida tu idea con un Sprint de S/3,700 y lanza tu web o app iOS/Android por S/18,500 sin IGV. El código es tuyo.';
+
+// ── Content ────────────────────────────────────────────────────────────────
+const problems = [
+  {
+    h: 'Meses y miles de soles en una app que nadie usa',
+    p: 'Es el error más caro: construir todo antes de saber si alguien lo quiere. Cuando por fin sale, el mercado ya cambió o la idea necesitaba otra cosa.',
+  },
+  {
+    h: 'Una lista de funciones que no termina',
+    p: 'Cada reunión suma «una cosita más». El presupuesto crece, la fecha se aleja y la primera versión nunca llega a manos de un cliente real.',
+  },
+  {
+    h: 'Quedar atado a un proveedor',
+    p: 'El código en una cuenta ajena, sin documentación y con un único programador que lo entiende. Cambiar de proveedor significa empezar de cero.',
+  },
+];
+
+const sprintItems = [
+  'Taller de descubrimiento: tu cliente, el problema y cómo vas a ganar dinero.',
+  'Mapa de funciones priorizado: qué entra en la primera versión y qué espera.',
+  'Prototipo clicable de las pantallas clave, listo para mostrárselo a clientes reales.',
+  'Plan técnico: tecnología recomendada, arquitectura y costos mensuales de nube estimados.',
+  'Propuesta cerrada del MVP: alcance, plazo y precio por escrito.',
+];
+
+const mvpItems = [
+  'Diseño de experiencia e interfaz (UX/UI) de las pantallas del MVP.',
+  'App multiplataforma para iPhone y Android, o aplicación web, según tus usuarios.',
+  'Registro e inicio de sesión, el flujo principal de tu producto y notificaciones.',
+  'Panel de administración para gestionar usuarios, contenido y pedidos.',
+  'Pagos con tarjeta (Culqi, Niubiz o Izipay) o Yape cuando el producto lo necesita.',
+  'Backend en la nube con despliegue automático y analítica básica de uso.',
+  'Publicación en App Store y Google Play con tus cuentas de desarrollador.',
+  'Código, documentación y accesos a tu nombre desde el primer día.',
+];
+
+const steps = [
+  { n: '01', h: 'Llamada de 20 minutos', p: 'Me cuentas tu idea, para quién es y qué tienes hoy. Te digo con franqueza si conviene empezar por el Sprint o ir directo al MVP.' },
+  { n: '02', h: 'Sprint de validación', p: 'En unas 2 semanas definimos lo mínimo que tiene que hacer tu producto y lo pruebas con un prototipo clicable antes de invertir en el desarrollo.' },
+  { n: '03', h: 'Construcción del MVP', p: 'Avances cada semana en un enlace de prueba. Ves el producto crecer y decides con información, no con suposiciones.' },
+  { n: '04', h: 'Lanzamiento y aprendizaje', p: 'Publicamos en las tiendas o en tu dominio, medimos qué usan tus primeros usuarios y planificamos la siguiente versión con datos.' },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '¿Cuánto cuesta desarrollar un MVP en Perú?',
+    a: 'Nuestro MVP cuesta S/18,500 sin IGV e incluye diseño, desarrollo de la app o la web, panel de administración, backend en la nube y publicación en las tiendas. Si tu idea todavía no está validada, puedes empezar con el Sprint de validación de S/3,700 sin IGV. En los dos casos se paga 50% al firmar y 50% en la entrega, y el alcance queda cerrado por escrito antes de empezar.',
+  },
+  {
+    q: '¿Qué entrega exactamente el Sprint de validación?',
+    a: 'Un mapa de funciones priorizado (qué entra en la primera versión y qué no), un prototipo clicable de las pantallas clave para mostrárselo a clientes reales, un plan técnico con la tecnología recomendada y los costos mensuales estimados de nube, y una propuesta cerrada del MVP con alcance, plazo y precio. Todo queda en tus manos aunque decidas no seguir con nosotros.',
+  },
+  {
+    q: '¿Tengo que hacer el Sprint antes del MVP?',
+    a: 'No es obligatorio. Lo recomendamos cuando la idea aún no se ha probado con clientes o cuando el alcance no está claro. Si ya validaste tu idea y sabes qué tiene que hacer la primera versión, vamos directo al MVP.',
+  },
+  {
+    q: '¿Cuánto tiempo toma tener mi MVP?',
+    a: 'El Sprint de validación toma unas 2 semanas. Un MVP suele estar listo en 8 a 12 semanas según las funciones y las integraciones. El plazo exacto queda escrito en la propuesta y cada semana ves avances en un enlace de prueba.',
+  },
+  {
+    q: '¿El código y la app son míos?',
+    a: 'Sí. El código vive en un repositorio a tu nombre, y las cuentas de nube, el dominio y las cuentas de App Store y Google Play también son tuyas. Te entregamos documentación para que cualquier desarrollador pueda continuar el proyecto. No cobramos licencias por usar tu propio producto.',
+  },
+  {
+    q: '¿Ustedes publican la app en App Store y Google Play?',
+    a: 'Sí. Nos encargamos de todo el proceso de publicación con tu cuenta de desarrollador, incluidas las revisiones de Apple y Google, hasta que la app esté disponible para descargar. Las cuentas las pagas tú directamente: Apple cobra US$ 99 al año y Google US$ 25 por única vez.',
+  },
+  {
+    q: '¿Me conviene una app nativa, multiplataforma o una web?',
+    a: 'Para la mayoría de MVP recomendamos una app multiplataforma (un solo código para iPhone y Android) o una aplicación web, porque se lanza antes y cuesta menos mantener. Si tu producto depende de funciones avanzadas del teléfono, evaluamos una app nativa. Lo decidimos en el Sprint, con tus usuarios en mente.',
+  },
+  {
+    q: '¿Qué pasa después del lanzamiento?',
+    a: 'Puedes contratar el Plan Cuidado desde S/690 al mes sin IGV (Plus: S/1,290): monitoreo, respaldos, actualizaciones para las nuevas versiones de iOS y Android, corrección de errores y horas de mejora cada mes. Es opcional: como el código es tuyo, también puedes continuar con tu propio equipo.',
+  },
+  {
+    q: '¿Trabajas solo?',
+    a: 'Mathyu lidera cada proyecto de principio a fin y es tu único punto de contacto. Cuando el alcance lo pide, suma especialistas de confianza, por ejemplo en diseño, y siempre te lo decimos antes.',
+  },
+];
+
+// ── Structured data (Service + FAQPage + BreadcrumbList) ───────────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: 'Desarrollo de MVP y apps en Perú',
+      description,
+      serviceType: 'Desarrollo de MVP, aplicaciones móviles y web a medida',
+      url: pageUrl,
+      provider: { '@id': `${ORIGIN}/#organization` },
+      areaServed: { '@type': 'Country', name: 'Perú' },
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: pageUrl,
+        servicePhone: '+51994283802',
+        availableLanguage: ['es'],
+      },
+      offers: [
+        {
+          '@type': 'Offer',
+          name: 'Sprint de validación',
+          description: 'Mapa de funciones priorizado, prototipo clicable, plan técnico y propuesta cerrada del MVP.',
+          price: '3700',
+          priceCurrency: 'PEN',
+          priceSpecification: { '@type': 'PriceSpecification', price: 3700, priceCurrency: 'PEN', valueAddedTaxIncluded: false },
+          availability: 'https://schema.org/InStock',
+          url: `${pageUrl}#precio`,
+        },
+        {
+          '@type': 'Offer',
+          name: 'MVP',
+          description: 'Diseño, app multiplataforma o web, panel de administración, backend en la nube y publicación en las tiendas.',
+          price: '18500',
+          priceCurrency: 'PEN',
+          priceSpecification: { '@type': 'PriceSpecification', price: 18500, priceCurrency: 'PEN', valueAddedTaxIncluded: false },
+          availability: 'https://schema.org/InStock',
+          url: `${pageUrl}#precio`,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Apps móviles', item: `${ORIGIN}/es/desarrollo-de-apps/` },
+        { '@type': 'ListItem', position: 3, name: 'Desarrollo de MVP en Perú', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="lp-mvp">
+    <!-- HERO -->
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="lp-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <a href="/es/desarrollo-de-apps/">Apps móviles</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Desarrollo de MVP en Perú</span>
+        </nav>
+        <span class="eyebrow mono">MVP y apps a medida · Lima, Perú</span>
+        <h1 class="lp-h1">Desarrollo de MVP y apps para startups y negocios en Perú</h1>
+        <p class="lead">
+          Convierte tu idea en un producto real en manos de tus primeros usuarios, sin gastar de más en funciones que nadie
+          va a usar. Primero validamos con un Sprint de 2 semanas; después construimos tu MVP web o app para iPhone y
+          Android, con el código a tu nombre.
+        </p>
+        <p class="lp-from mono">Sprint de validación S/3,700 · MVP S/18,500 · precios sin IGV</p>
+        <div class="hero-cta">
+          <a class="btn" href={ctaHref('hero')} {...ctaAttrs} data-cta="lp-mvp-hero">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="lp-note">{ctaNote}</p>
+        <ul class="lp-pills" aria-label="Qué construimos">
+          <li>App iOS y Android</li><li>Aplicación web</li><li>Panel de administración</li><li>Pagos Culqi · Niubiz · Izipay · Yape</li><li>Nube con despliegue automático</li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- PROBLEMA -->
+    <section class="block" aria-labelledby="lp-problema">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">El problema</span>
+            <h2 id="lp-problema">La mayoría de apps fracasan antes de su primer cliente.</h2>
+          </div>
+        </div>
+        <div class="lp-grid3">
+          {problems.map((x) => (
+            <article class="lp-card">
+              <h3>{x.h}</h3>
+              <p>{x.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUCIÓN / CÓMO TRABAJAMOS -->
+    <section class="block" aria-labelledby="lp-solucion">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">La solución</span>
+            <h2 id="lp-solucion">Primero validamos. Después construimos lo mínimo que funciona.</h2>
+          </div>
+          <p class="desc">
+            Ya sea una startup o una app para tu negocio, el camino es el mismo: probar la idea barato, lanzar una primera
+            versión sólida y mejorarla con lo que hacen tus usuarios reales.
+          </p>
+        </div>
+        <ol class="lp-steps lp-steps-grid">
+          {steps.map((s) => (
+            <li>
+              <span class="mono">{s.n}</span>
+              <div><h3>{s.h}</h3><p>{s.p}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- PRECIO -->
+    <section class="block" id="precio" aria-labelledby="lp-precio">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Precio y plazos</span>
+            <h2 id="lp-precio">Dos pasos, precio cerrado y sin sorpresas.</h2>
+          </div>
+          <p class="desc">Precios sin IGV. 50% al firmar y 50% en la entrega. El alcance queda por escrito antes de empezar.</p>
+        </div>
+        <div class="lp-plans">
+          <div class="plan">
+            <h3>Sprint de validación</h3>
+            <span class="tag">Para probar tu idea antes de invertir</span>
+            <div class="price">S/3,700 <small>sin IGV</small></div>
+            <p class="pdesc">Unas 2 semanas. Sales con un prototipo que puedes mostrar y una propuesta cerrada del MVP.</p>
+            <ul>
+              {sprintItems.map((m) => <li>{m}</li>)}
+            </ul>
+          </div>
+          <div class="plan featured" data-badge="MVP">
+            <h3>MVP</h3>
+            <span class="tag">Tu primera versión, lista para usuarios reales</span>
+            <div class="price">S/18,500 <small>sin IGV</small></div>
+            <p class="pdesc">De 8 a 12 semanas según el alcance, con avances cada semana.</p>
+            <ul>
+              {mvpItems.map((m) => <li>{m}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="lp-price-cta">
+          <a class="btn" href={ctaHref('precio')} {...ctaAttrs} data-cta="lp-mvp-precio">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+          <p class="lp-small">
+            ¿Quieres comparar con el mercado antes de decidir? Lee
+            <a href="/es/blog/cuanto-cuesta-hacer-una-app-en-peru/">cuánto cuesta hacer una app en Perú</a>.
+            ¿No sabes si tu idea está lista? Haz el <a href="/es/diagnostico-idea-app/">diagnóstico gratis de tu idea de app</a>.
+            Después del lanzamiento, el <strong>Plan Cuidado</strong> (desde S/690 al mes) mantiene tu app al día.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROYECTOS REALES -->
+    <section class="block" aria-labelledby="lp-casos">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Proyectos reales</span>
+            <h2 id="lp-casos">Productos en producción que puedes abrir hoy.</h2>
+          </div>
+        </div>
+        <div class="lp-grid2">
+          <article class="lp-card">
+            <h3><a href="/es/casos/parco-dei-colori/">Parco dei Colori</a></h3>
+            <p>Asociación italiana de jardines y mariposas. Plataforma bilingüe con reservas, suscripciones de socios con inicio de sesión y galería.</p>
+          </article>
+          <article class="lp-card">
+            <h3><a href="/es/casos/calarmi/">Calarmi</a></h3>
+            <p>Producto propio de Mathyu's Solutions: app nativa para iPhone publicada en la App Store, con alarmas conectadas al calendario y un asistente con Apple Intelligence.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIÉN LO HACE -->
+    <section class="block" aria-labelledby="lp-quien">
+      <div class="wrap">
+        <div class="lp-who">
+          <span class="eyebrow mono">Quién lo construye</span>
+          <h2 id="lp-quien">Un desarrollador senior a cargo de tu producto.</h2>
+          <p>
+            Mathyu Cardozo, fundador de Mathyu's Solutions, tiene más de 6 años como desarrollador senior, con experiencia en
+            banca, telecom, IA en producción y empresas de EE.UU. Diseña la arquitectura, programa y lidera tu MVP de
+            principio a fin, y suma especialistas de confianza cuando el alcance lo pide. Conoce otros
+            <a href="/es/casos/">proyectos que hemos construido</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="block" id="faq" aria-labelledby="lp-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">FAQ</span>
+            <h2 id="lp-faq">Preguntas frecuentes sobre el desarrollo de un MVP</h2>
+          </div>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="block" aria-labelledby="lp-cierre">
+      <div class="wrap">
+        <div class="lp-close">
+          <h2 id="lp-cierre">¿Tienes una idea de app? Hablemos antes de que gastes de más.</h2>
+          <p>Cuéntame qué quieres construir y para quién. En 20 minutos te digo si conviene empezar por el Sprint o ir directo al MVP.</p>
+          <a class="btn" href={ctaHref('cierre')} {...ctaAttrs} data-cta="lp-mvp-cierre">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+          <p class="lp-note">{ctaNote}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<style>
+  .lp-crumbs { font-size: 12px; color: var(--fg-muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .lp-crumbs a { color: var(--fg-dim); text-decoration: none; }
+  .lp-crumbs a:hover { color: var(--accent); }
+  .lp-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 20ch; }
+  .lp-from { margin: 0 0 22px; font-size: 14px; color: var(--accent); }
+  .lp-note { margin: 14px 0 0; font-size: 13px; color: var(--fg-muted); }
+  .lp-pills { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .lp-pills li { font-family: var(--font-mono); font-size: 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--fg-dim); }
+  .lp-grid2, .lp-grid3 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .lp-grid2 { grid-template-columns: repeat(2, 1fr); }
+  .lp-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .lp-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .lp-card h3 a { color: inherit; }
+  .lp-card h3 a:hover { color: var(--accent); }
+  .lp-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .lp-mvp .desc a, .lp-who a, .lp-small a { color: var(--accent); }
+  .lp-who { background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--r); padding: 40px; }
+  .lp-who h2 { margin: 10px 0 14px; }
+  .lp-who p { color: var(--fg-dim); max-width: 70ch; line-height: 1.6; margin: 0; }
+  .lp-small { font-size: 13px; color: var(--fg-muted); }
+  .lp-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+  .lp-price-cta { margin-top: 32px; text-align: center; }
+  .lp-price-cta .lp-small { max-width: 64ch; margin: 16px auto 0; line-height: 1.6; }
+  .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+  .lp-steps-grid { grid-template-columns: repeat(4, 1fr); }
+  .lp-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .lp-steps .mono { color: var(--accent); font-size: 14px; padding-top: 3px; }
+  .lp-steps h3 { margin: 0 0 6px; font-size: 18px; }
+  .lp-steps p { margin: 0; color: var(--fg-dim); line-height: 1.6; }
+  .lp-close { text-align: center; border: 1px solid var(--line); border-radius: var(--r); padding: 56px 28px; background: var(--bg-card); }
+  .lp-close h2 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px); margin: 0 0 14px; }
+  .lp-close p { color: var(--fg-dim); max-width: 56ch; margin: 0 auto 24px; }
+  .lp-close .lp-note { margin-top: 14px; }
+  @media (max-width: 1020px) {
+    .lp-steps-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .lp-grid2, .lp-grid3, .lp-plans, .lp-steps-grid { grid-template-columns: 1fr; }
+    .lp-who { padding: 28px; }
+    .hero-cta .btn, .lp-close .btn, .lp-price-cta .btn { width: 100%; justify-content: center; }
+  }
+</style>

@@ -1,0 +1,446 @@
+---
+/**
+ * Mathyu's APIs — short product section for mathyusolutions.com (/es/apis/ and /en/apis/).
+ * Content verified against apis.mathyusolutions.com on 2026-12-24 (home, /pricing, /mcp and
+ * the shalom/olva/sunat landings). Only published features and prices are listed.
+ * Uses the site's existing classes (hero, block, section-head, cases/case, faq, chips, btn)
+ * and CSS variables. The only new CSS is scoped below.
+ */
+interface Props {
+  lang: 'es' | 'en';
+}
+const { lang } = Astro.props;
+
+const SITE = 'https://mathyusolutions.com';
+const APIS = 'https://apis.mathyusolutions.com';
+const WA = '51994283802';
+
+// UTM helper: every link to the product subdomains is tagged so GA4 on the
+// subdomain attributes sign-ups to this page. utm_content tells which button.
+const utm = (url: string, content: string) => {
+  const u = new URL(url);
+  u.searchParams.set('utm_source', 'mathyusolutions');
+  u.searchParams.set('utm_medium', 'referral');
+  u.searchParams.set('utm_campaign', 'apis-menu');
+  u.searchParams.set('utm_content', `${lang}-${content}`);
+  return u.toString();
+};
+const wa = (text: string) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+
+const pagePath = lang === 'es' ? '/es/apis/' : '/en/apis/';
+const pageUrl = `${SITE}${pagePath}`;
+
+const t = {
+  es: {
+    crumbHome: 'Inicio',
+    crumb: 'APIs',
+    eyebrow: "Mathyu's APIs · Shalom · Olva · SUNAT",
+    h1: 'Envíos y facturación de tu tienda, en una sola API',
+    lead: 'Rastrea y crea envíos con Shalom y Olva, y emite comprobantes electrónicos SUNAT desde tu tienda, tu ERP o tu asistente de IA. Una cuenta, un panel y precios en soles.',
+    cta1: 'Crear cuenta gratis',
+    cta2: 'Ver documentación',
+    micro: 'Sin tarjeta · Pagas con Yape o Plin · Pruebas ilimitadas en la beta de SUNAT',
+    disclaimer: 'Servicio independiente de Mathyu’s Solutions. No somos Shalom, Olva Courier ni la SUNAT.',
+    probEyebrow: 'El problema',
+    probH: 'Lo que hoy te quita horas',
+    problems: [
+      { h: '“¿Dónde está mi pedido?”', p: 'Tus clientes preguntan por WhatsApp y tú copias la guía en la web del courier.', s: 'Muestra el estado en tu tienda y recibe un webhook cuando cambia.' },
+      { h: 'Guías a mano', p: 'Llenar formularios por cada envío quita horas.', s: 'Cotiza y crea guías desde tu sistema.' },
+      { h: 'Facturar cada venta', p: 'Emitir en el portal de SUNAT no escala, y montar tu propia firma XML tampoco.', s: 'Envía un JSON y recibe XML, CDR y PDF.' },
+    ],
+    apisEyebrow: 'Las APIs',
+    apisH: 'Activa solo las que tu tienda necesita',
+    apisDesc: 'Cada API tiene su documentación y su plan. Todas se manejan desde el mismo panel y con la misma cuenta.',
+    from: 'Desde',
+    month: '/mes',
+    see: 'Ver API',
+    cards: [
+      { key: 'shalom', h: 'API Shalom', url: 'https://shalom.mathyusolutions.com/', price: 'S/ 25', note: '', p: 'Rastreo individual y en lote, más de 550 agencias, cotización, creación de guías con tu cuenta Shalom Pro y webhooks de estado.' },
+      { key: 'olva', h: 'API Olva', url: 'https://olva.mathyusolutions.com/', price: 'S/ 25', note: '', p: 'Rastreo de hasta 50 guías por consulta, oficinas y ubigeos, cotización, registro de envíos y webhooks de estado.' },
+      { key: 'sunat', h: 'API SUNAT', url: 'https://sunat.mathyusolutions.com/', price: 'S/ 20', note: 'por 1,000 comprobantes', p: 'Facturas, boletas, notas, bajas y guías de remisión. XML, CDR y PDF (ticket y A4). Consulta de RUC y DNI, tipo de cambio SBS y catálogos. Varias empresas (RUC) en una cuenta. Validez de comprobantes y SIRE desde el plan Pro.' },
+    ],
+    mcpTag: 'Nuevo',
+    mcpH: 'Tus envíos y tu facturación, desde ChatGPT, Claude, Codex, Cursor o VS Code',
+    mcpP: 'Cada API tiene su servidor MCP. Pídele a tu asistente “¿dónde está la guía 12345678?” o “emite una boleta por S/ 59.00” y lo hace con tu API key.',
+    mcpCta: 'Cómo conectarlo',
+    howEyebrow: 'Cómo funciona',
+    howH: 'De cero a tu primera llamada en minutos',
+    steps: [
+      'Crea tu cuenta con Google o correo.',
+      'Genera una API key en el panel (una por tienda o por entorno).',
+      'Haz tu primera llamada y pásate a un plan pagado cuando lo necesites.',
+    ],
+    devH: 'Para desarrolladores',
+    dev: ['REST + JSON', 'Header x-api-key', 'Webhooks de estado', 'Una key por tienda o entorno', 'Servidor MCP remoto'],
+    priceEyebrow: 'Precios',
+    priceH: 'Precios en soles, sin contratos',
+    priceDesc: 'Cada API tiene un plan de prueba gratis (20 consultas o comprobantes al mes). Pagas solo las APIs que usas.',
+    packs: [
+      { h: 'Pack Completo', sub: 'Shalom + Olva + SUNAT', price: 'S/ 59', featured: true },
+      { h: 'Pack Couriers', sub: 'Shalom + Olva', price: 'S/ 45', featured: false },
+      { h: 'SUNAT', sub: '1,000 comprobantes/mes', price: 'desde S/ 20', featured: false },
+      { h: 'Shalom u Olva', sub: 'consultas ilimitadas (uso razonable)', price: 'desde S/ 25', featured: false },
+    ],
+    priceCta: 'Ver todos los planes',
+    agH: '¿Haces tiendas para otros?',
+    agP: 'Integra una vez y úsala en todas tus tiendas, con una key por cliente.',
+    agCta: 'Hablemos por WhatsApp',
+    agWa: 'Hola Mathyu, soy agencia/freelancer y quiero usar Mathyu’s APIs en las tiendas de mis clientes. (vengo de mathyusolutions.com/es/apis)',
+    storeH: '¿Necesitas la tienda completa?',
+    storeP: 'Mathyu’s Solutions también construye tu tienda online con estas APIs ya integradas.',
+    storeCta: 'Cotizar mi tienda',
+    faqH: 'Preguntas frecuentes',
+    faq: [
+      { q: '¿Son APIs oficiales de Shalom, Olva o SUNAT?', a: 'No. Son servicios independientes de Mathyu’s Solutions, no afiliados a esas empresas. La emisión a SUNAT usa las credenciales de tu propia empresa.' },
+      { q: '¿La prueba gratis vence?', a: 'Te da 20 consultas o comprobantes al mes por API, sin tarjeta. En SUNAT puedes probar sin límite en el entorno beta.' },
+      { q: '¿Puedo usarla en varias tiendas?', a: 'Sí. Crea las keys que necesites. La cuota del plan la comparten todas las keys de esa API.' },
+      { q: '¿Cómo pago?', a: 'Con Yape o Plin, subiendo el comprobante en el panel. Validamos el pago y el plan queda activo por un mes.' },
+    ],
+  },
+  en: {
+    crumbHome: 'Home',
+    crumb: 'APIs',
+    eyebrow: "Mathyu's APIs · Shalom · Olva · SUNAT",
+    h1: 'Shipping and e-invoicing for Peru, in one API',
+    lead: "Track and create shipments with Shalom and Olva, Peru's popular couriers, and issue SUNAT electronic invoices and receipts from your store, ERP or AI assistant. One account, one dashboard.",
+    cta1: 'Start free',
+    cta2: 'Read the docs',
+    micro: 'No credit card · Unlimited testing in SUNAT beta',
+    disclaimer: "An independent service by Mathyu's Solutions (Lima, Peru). Not affiliated with Shalom, Olva Courier or SUNAT.",
+    probEyebrow: "Who it's for",
+    probH: 'Built for teams selling into Peru',
+    problems: [
+      { h: 'Developers', p: 'Local shipping and tax compliance without building scrapers or XML signing pipelines.', s: 'One REST API and one key header.' },
+      { h: 'Agencies', p: 'Integrate once and reuse it across every client store.', s: 'One key per client, one dashboard.' },
+      { h: 'SaaS teams', p: 'Add Peruvian couriers and SUNAT e-invoicing to your product.', s: 'Pay only for the APIs you use.' },
+    ],
+    apisEyebrow: 'The APIs',
+    apisH: 'Turn on only what your store needs',
+    apisDesc: 'Each API has its own docs and plan. All of them live in the same account and dashboard.',
+    from: 'From',
+    month: '/month',
+    see: 'See API',
+    cards: [
+      { key: 'shalom', h: 'Shalom API', url: 'https://shalom.mathyusolutions.com/', price: 'S/ 25 (~US$7)', note: '', p: 'Single and batch tracking, 550+ agencies, quotes, label creation with your Shalom Pro account, status webhooks.' },
+      { key: 'olva', h: 'Olva API', url: 'https://olva.mathyusolutions.com/', price: 'S/ 25 (~US$7)', note: '', p: 'Tracking up to 50 waybills per call, offices and ubigeo codes, quotes, shipment registration, status webhooks.' },
+      { key: 'sunat', h: 'SUNAT API', url: 'https://sunat.mathyusolutions.com/', price: 'S/ 20 (~US$6)', note: 'for 1,000 documents', p: 'Invoices (facturas), receipts (boletas), credit/debit notes, voids and dispatch guides. Returns XML, CDR and PDF (A4 or 80 mm ticket). RUC/DNI lookup, SBS exchange rate and catalogs. Document validity and SIRE on the Pro plan.' },
+    ],
+    mcpTag: 'New',
+    mcpH: 'Your shipments and invoices, from ChatGPT, Claude, Codex, Cursor or VS Code',
+    mcpP: 'Each API ships a remote MCP server. Ask your assistant “where is waybill 12345678?” or “issue a receipt for S/ 59.00” and it does it with your API key.',
+    mcpCta: 'How to connect',
+    howEyebrow: 'How it works',
+    howH: 'From zero to your first call in minutes',
+    steps: [
+      'Sign up with Google or email.',
+      'Create an API key in the dashboard (one per store or environment).',
+      'Make your first call and upgrade when you need to.',
+    ],
+    devH: 'Developer experience',
+    dev: ['REST + JSON', 'x-api-key header', 'Status webhooks', 'One key per store or environment', 'Remote MCP server'],
+    priceEyebrow: 'Pricing',
+    priceH: 'Simple monthly pricing',
+    priceDesc: 'Every API has a free trial (20 calls or documents per month). Prices are in Peruvian soles; USD amounts are approximate.',
+    packs: [
+      { h: 'Full Pack', sub: 'Shalom + Olva + SUNAT', price: 'S/ 59 (~US$16)', featured: true },
+      { h: 'Couriers Pack', sub: 'Shalom + Olva', price: 'S/ 45 (~US$12)', featured: false },
+      { h: 'SUNAT', sub: '1,000 documents/month', price: 'from S/ 20', featured: false },
+      { h: 'Shalom or Olva', sub: 'unlimited calls (fair use)', price: 'from S/ 25', featured: false },
+    ],
+    priceCta: 'See all plans',
+    agH: 'Building stores for clients?',
+    agP: 'Integrate once and use it in every store, with one key per client.',
+    agCta: 'Chat on WhatsApp',
+    agWa: "Hi Mathyu, I'm an agency/freelancer and I'd like to use Mathyu's APIs for my clients' stores. (from mathyusolutions.com/en/apis)",
+    storeH: 'Need the whole store?',
+    storeP: "Mathyu's Solutions also builds your online store with these APIs already integrated.",
+    storeCta: 'Get a quote',
+    faqH: 'FAQ',
+    faq: [
+      { q: 'Is this official?', a: "No. Mathyu's APIs is an independent service by Mathyu's Solutions (Lima, Peru), not affiliated with Shalom, Olva or SUNAT. SUNAT submissions use your company's own credentials." },
+      { q: 'Do I need a Peruvian company?', a: "For SUNAT, yes: documents are issued under your company's RUC. Tracking works for any developer." },
+      { q: 'Does the free trial expire?', a: 'It gives you 20 calls or documents per month per API, no card required. On SUNAT you can test without limits in the beta environment.' },
+      { q: 'Can I use it in several stores?', a: "Yes. Create as many keys as you need. The plan's quota is shared by all keys of that API." },
+    ],
+  },
+}[lang];
+
+// Structured data. No ratings or reviews (we don't publish any).
+const offers = [
+  { name: lang === 'es' ? 'Prueba gratis' : 'Free trial', price: '0' },
+  { name: 'Shalom API Básico', price: '25' },
+  { name: 'Olva API Básico', price: '25' },
+  { name: 'SUNAT API Básico', price: '20' },
+  { name: lang === 'es' ? 'Pack Couriers (Shalom + Olva)' : 'Couriers Pack (Shalom + Olva)', price: '45' },
+  { name: lang === 'es' ? 'Pack Completo (Shalom + Olva + SUNAT)' : 'Full Pack (Shalom + Olva + SUNAT)', price: '59' },
+].map((o) => ({
+  '@type': 'Offer',
+  name: o.name,
+  price: o.price,
+  priceCurrency: 'PEN',
+  url: `${APIS}/pricing`,
+  availability: 'https://schema.org/InStock',
+  ...(o.price !== '0' && {
+    priceSpecification: { '@type': 'UnitPriceSpecification', price: o.price, priceCurrency: 'PEN', unitCode: 'MON' },
+  }),
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.crumbHome, item: `${SITE}/${lang}/` },
+        { '@type': 'ListItem', position: 2, name: t.crumb, item: pageUrl },
+      ],
+    },
+    {
+      '@type': ['WebPage', 'FAQPage'],
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      inLanguage: lang === 'es' ? 'es-PE' : 'en',
+      isPartOf: { '@id': `${SITE}/#website` },
+      about: { '@id': `${pageUrl}#app` },
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      mainEntity: t.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${pageUrl}#app`,
+      name: "Mathyu's APIs",
+      url: APIS,
+      applicationCategory: 'DeveloperApplication',
+      applicationSubCategory: 'API',
+      operatingSystem: 'Web',
+      inLanguage: ['es', 'en'],
+      description:
+        lang === 'es'
+          ? 'APIs REST independientes para tiendas online en Perú: rastreo y creación de envíos Shalom y Olva, y facturación electrónica SUNAT. Incluye servidores MCP.'
+          : 'Independent REST APIs for Peruvian e-commerce: Shalom and Olva shipment tracking and creation, and SUNAT e-invoicing. Includes MCP servers.',
+      featureList: t.cards.map((c) => c.h).concat('MCP'),
+      publisher: { '@id': `${SITE}/#organization` },
+      provider: { '@id': `${SITE}/#organization` },
+      offers,
+    },
+  ],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <nav class="apis-crumbs" aria-label={lang === 'es' ? 'Ruta de navegación' : 'Breadcrumb'}>
+        <a href={`/${lang}/`}>{t.crumbHome}</a> <span aria-hidden="true">/</span>
+        <span aria-current="page">{t.crumb}</span>
+      </nav>
+      <span class="eyebrow mono" style="margin-top:20px;">{t.eyebrow}</span>
+      <h1 style="font-size:clamp(36px,5vw,64px); margin:18px 0 22px;">{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <div class="hero-cta">
+        <a class="btn" href={utm(`${APIS}/register`, 'hero-register')} rel="noopener">
+          <span>{t.cta1}</span><span class="arr" aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-secondary" href={utm(`${APIS}/docs`, 'hero-docs')} rel="noopener">{t.cta2}</a>
+      </div>
+      <p class="apis-micro mono">{t.micro}</p>
+      <p class="apis-disclaimer">{t.disclaimer}</p>
+    </div>
+    <div class="apis-terminal" aria-hidden="true">
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="title">curl · /v1/olva/track/batch</span>
+        </div>
+        <div class="terminal-body">
+          <span class="line"><span class="prompt">$</span> <span class="cmd">curl</span> -H <span class="str">"x-api-key: $KEY"</span></span>
+          <span class="line"><span class="dim">  …/v1/olva/track/batch</span></span>
+          <span class="line"><span class="ok">✓</span> 50 {lang === 'es' ? 'guías · 1 consulta' : 'waybills · 1 call'}</span>
+          <span class="line"><span class="key">sunat</span>: XML · CDR · PDF <span class="ok">✓</span></span>
+          <span class="line prompt-line"><span class="prompt">$</span> <span class="cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow mono">{t.probEyebrow}</span>
+        <h2>{t.probH}</h2>
+      </div>
+    </div>
+    <div class="apis-grid3">
+      {t.problems.map((p) => (
+        <div class="apis-card">
+          <h3>{p.h}</h3>
+          <p>{p.p}</p>
+          <p class="apis-sol"><span aria-hidden="true">→ </span>{p.s}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="block" id="apis">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow mono">{t.apisEyebrow}</span>
+        <h2>{t.apisH}</h2>
+      </div>
+      <p class="desc">{t.apisDesc}</p>
+    </div>
+    <div class="cases">
+      {t.cards.map((c) => (
+        <a class="case" href={utm(c.url, `card-${c.key}`)} rel="noopener">
+          <div class="body">
+            <h3>{c.h}</h3>
+            <p>{c.p}</p>
+            <p class="apis-price">
+              {t.from} <b>{c.price}</b>{t.month}{c.note && <span> · {c.note}</span>}
+            </p>
+            <div class="meta"><span>{t.see} →</span></div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0;">
+  <div class="wrap">
+    <div class="apis-band">
+      <span class="apis-tag mono">{t.mcpTag}</span>
+      <h2>{t.mcpH}</h2>
+      <p>{t.mcpP}</p>
+      <div class="chips" style="margin:18px 0 22px;">
+        <span class="chip">ChatGPT</span><span class="chip">Claude</span><span class="chip">Codex</span><span class="chip">Cursor</span><span class="chip">VS Code</span>
+      </div>
+      <a class="btn btn-secondary" href={utm(`${APIS}/mcp`, 'mcp')} rel="noopener">{t.mcpCta}</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow mono">{t.howEyebrow}</span>
+        <h2>{t.howH}</h2>
+      </div>
+    </div>
+    <div class="apis-grid2">
+      <ol class="apis-steps">
+        {t.steps.map((s) => <li>{s}</li>)}
+      </ol>
+      <div class="apis-card">
+        <h3>{t.devH}</h3>
+        <div class="chips">{t.dev.map((d) => <span class="chip">{d}</span>)}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0;" id="precios">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow mono">{t.priceEyebrow}</span>
+        <h2>{t.priceH}</h2>
+      </div>
+      <p class="desc">{t.priceDesc}</p>
+    </div>
+    <div class="apis-grid4">
+      {t.packs.map((p) => (
+        <div class={`apis-card${p.featured ? ' apis-featured' : ''}`}>
+          <h3>{p.h}</h3>
+          <p>{p.sub}</p>
+          <p class="apis-big"><b>{p.price}</b>{t.month}</p>
+        </div>
+      ))}
+    </div>
+    <div class="hero-cta" style="margin-top:24px;">
+      <a class="btn" href={utm(`${APIS}/pricing`, 'pricing')} rel="noopener">
+        <span>{t.priceCta}</span><span class="arr" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0;">
+  <div class="wrap apis-grid2">
+    <div class="apis-card">
+      <h2 class="apis-h2s">{t.agH}</h2>
+      <p>{t.agP}</p>
+      <a class="btn btn-secondary" href={wa(t.agWa)} target="_blank" rel="noopener" data-cta={`apis-agency-wa-${lang}`} data-cta-location="apis-agencies">{t.agCta}</a>
+    </div>
+    <div class="apis-card">
+      <h2 class="apis-h2s">{t.storeH}</h2>
+      <p>{t.storeP}</p>
+      <button class="btn btn-secondary" type="button" data-modal-open>{t.storeCta}</button>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow mono">FAQ</span>
+        <h2>{t.faqH}</h2>
+      </div>
+    </div>
+    <div class="faq">
+      {t.faq.map((f) => (
+        <details class="faq-item">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .apis-crumbs { font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); display: flex; gap: 8px; }
+  .apis-crumbs a { color: var(--fg-dim); text-decoration: none; }
+  .apis-crumbs a:hover { color: var(--accent); }
+  .apis-micro { margin-top: 14px; font-size: 12px; color: var(--fg-muted); }
+  .apis-disclaimer { margin-top: 8px; font-size: 13px; color: var(--fg-dim); }
+  .apis-terminal { align-self: center; }
+  .apis-grid2, .apis-grid3, .apis-grid4 { display: grid; gap: 16px; }
+  .apis-grid2 { grid-template-columns: repeat(2, 1fr); }
+  .apis-grid3 { grid-template-columns: repeat(3, 1fr); }
+  .apis-grid4 { grid-template-columns: repeat(4, 1fr); }
+  .apis-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); padding: 24px; }
+  .apis-card h3, .apis-h2s { margin: 0 0 10px; font-family: var(--font-display); }
+  .apis-h2s { font-size: clamp(22px, 3vw, 28px); letter-spacing: -.01em; }
+  .apis-card p { color: var(--fg-dim); margin: 0 0 12px; }
+  .apis-sol { color: var(--fg) !important; font-weight: 500; }
+  .apis-price { font-size: 14px; }
+  .apis-big { font-size: 15px; margin: 8px 0 0 !important; }
+  .apis-big b { font-family: var(--font-display); font-size: 26px; color: var(--fg); }
+  .apis-featured { border-color: var(--accent); }
+  .apis-band { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); padding: 40px 32px; }
+  .apis-band h2 { font-family: var(--font-display); font-size: clamp(24px, 3.4vw, 36px); margin: 12px 0; letter-spacing: -.02em; }
+  .apis-band p { color: var(--fg-dim); max-width: 70ch; }
+  .apis-tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px; }
+  .apis-steps { margin: 0; padding-left: 1.2em; display: grid; gap: 14px; font-size: 16px; }
+  @media (max-width: 900px) {
+    .apis-grid3, .apis-grid4 { grid-template-columns: repeat(2, 1fr); }
+    .apis-terminal { display: none; }
+  }
+  @media (max-width: 640px) {
+    .apis-grid2, .apis-grid3, .apis-grid4 { grid-template-columns: 1fr; }
+  }
+</style>

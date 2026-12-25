@@ -1,0 +1,131 @@
+---
+/** /en/shopify-peru/ — short EN version of "Shopify Perú Listo" (MAT-60). One CTA: WhatsApp SHOPIFY. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import ShopifyCta from '../../components/conversion/ShopifyCta.astro';
+import { SITE } from '../../data/site';
+import { SHOPIFY as S, SHOPIFY_PATHS as P, PRICING_EN } from '../../data/shopifyPeru';
+import '../../styles/shopify.css';
+
+const path = P.en;
+const url = new URL(path, SITE.url).toString();
+const title = "Shopify Store Setup in Peru | Mathyu's Solutions";
+const description = `A Shopify store ready to sell in Peru in ${S.weeks} weeks: cards, Yape and Plin, Shalom and Olva tracking and SUNAT e-receipts. ${S.priceLabel} + VAT.`;
+
+const faq = [
+  { q: 'How much is the Shopify subscription?', a: "It depends on the plan you choose; you pay Shopify directly. Prices are in USD and change, so check Shopify's pricing page." },
+  { q: 'Can you migrate my current store?', a: `Yes, quoted separately, from ${S.migrationFrom} depending on products and orders.` },
+  { q: 'I have more than 50 products.', a: `Each extra 50 products costs ${S.extra50}.` },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Shopify Perú Listo',
+    serviceType: 'Shopify store setup for Peru',
+    description,
+    url,
+    areaServed: { '@type': 'Country', name: 'Peru' },
+    provider: { '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phoneE164,
+      address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: SITE.country } },
+    offers: { '@type': 'Offer', url, price: S.price, priceCurrency: 'PEN', availability: 'https://schema.org/InStock',
+      priceSpecification: { '@type': 'PriceSpecification', price: S.price, priceCurrency: 'PEN', valueAddedTaxIncluded: false } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/en/', SITE.url).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Shopify Peru', item: url },
+    ],
+  },
+];
+---
+<BaseLayout title={title} description={description} lang="en" path={path} esHref={P.es} enHref={P.en} ogImage="/og-shopify-peru.png">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <Nav lang="en" />
+  <main class="shp" id="top">
+    <section class="block">
+      <div class="wrap">
+        <nav class="shp-crumbs mono" aria-label="Breadcrumb"><a href="/en/">Home</a> / <span>Shopify Peru</span></nav>
+        <span class="shp-eyebrow mono">Shopify Perú Listo</span>
+        <h1>A Shopify store ready to sell in Peru from day one</h1>
+        <p class="lead">Shopify gives you the catalog and the cart. We add what Peruvian shoppers expect: paying by card, Yape or Plin, tracking their Shalom or Olva parcel and getting a SUNAT e-receipt.</p>
+        <p class="shp-price mono">{S.priceLabel} (excl. VAT) · live in {S.weeks} weeks · the store is yours</p>
+        <ShopifyCta lang="en" location="hero" />
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <h2>What's included</h2>
+        <ul class="shp-list">
+          <li>Shopify store with your branding (free theme, mobile-first, Spanish storefront)</li>
+          <li>Up to 50 products loaded, with sizes and colors</li>
+          <li>Card, Yape and Plin payments via Culqi or Izipay*</li>
+          <li>Lima and nationwide shipping with Shalom and Olva tracking**</li>
+          <li>Automatic SUNAT e-receipts and invoices**</li>
+          <li>Virtual complaints book (required in Peru) and store policies</li>
+          <li>Your own domain, Google Analytics and Meta pixel</li>
+          <li>1-hour recorded training and 30-day warranty</li>
+        </ul>
+        <div class="shp-small">
+          <p>*Yape and Plin depend on the payment app being available on Shopify; we check before we start. The Shopify subscription is paid by you, directly to Shopify.</p>
+          <p>**Tracking and e-receipts are connected to your Shopify by us, using Mathyu's APIs (monthly fee from S/45, see <a href="https://apis.mathyusolutions.com/pricing" target="_blank" rel="noopener">apis.mathyusolutions.com/pricing</a>).</p>
+        </div>
+        <ShopifyCta lang="en" location="middle" />
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <h2>How we work</h2>
+        <p>15-minute call → kickoff (40 %) → design approval (40 %) → launch and store transfer (20 %) → 30-day warranty.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="shp-card">
+          <h2>Need more than Shopify?</h2>
+          <p>If you need your physical store and website in one dashboard, custom business rules, or no monthly subscription in dollars, our custom <b>Pro Store</b> starts at {S.tiendaProFrom} (4–6 weeks, 3 months of maintenance included).</p>
+          <div class="shp-links"><a href={PRICING_EN}>See the Pro Store in Pricing →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <h2>Who's behind it</h2>
+        <p>Mathyu's Solutions is a Lima-based studio led by Mathyu Cardozo, a senior engineer with 6+ years in banking, telecom, production AI and projects for US companies. You talk directly to the person who builds your store.</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <h2>FAQ</h2>
+        {faq.map((f) => <details class="shp-faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </section>
+
+    <section class="block shp-final">
+      <div class="wrap">
+        <h2>Tell us what you sell</h2>
+        <p>Message <b>SHOPIFY</b> on WhatsApp and we'll tell you honestly whether Shopify fits.</p>
+        <ShopifyCta lang="en" location="closing" note={`${SITE.phone} · Lima, Peru`} />
+      </div>
+    </section>
+  </main>
+  <Footer lang="en" />
+  <ContactModal lang="en" />
+  <SiteBehavior lang="en" />
+</BaseLayout>

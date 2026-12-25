@@ -1,0 +1,19 @@
+---
+/** The one CTA of the Shopify landing: WhatsApp with "SHOPIFY". Same action in every location. */
+import { SHOPIFY_WA } from '../../data/shopifyPeru';
+interface Props { lang: 'es' | 'en'; location: string; source?: string; note?: string }
+const { lang, location, source, note } = Astro.props;
+const es = lang === 'es';
+const dataCta = source ?? (es ? 'shopify-landing-wa' : 'shopify-landing-wa-en');
+---
+<div class="shp-cta">
+  <a class="btn" href={SHOPIFY_WA} target="_blank" rel="noopener"
+     data-cta={dataCta} data-track="cta_whatsapp" data-track-source={dataCta} data-track-location={location}>
+    {es ? 'Escribir SHOPIFY por WhatsApp' : 'Message SHOPIFY on WhatsApp'} <span class="arr" aria-hidden="true">→</span>
+  </a>
+  {note && <p class="shp-cta-note">{note}</p>}
+</div>
+<style>
+  .shp-cta { margin: 22px 0 0; }
+  .shp-cta-note { margin: 10px 0 0; font-size: 13px; color: var(--fg-muted); }
+</style>

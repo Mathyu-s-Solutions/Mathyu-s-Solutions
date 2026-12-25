@@ -36,7 +36,7 @@ export const FAQ: Record<Lang, { eyebrow: string; title: string; items: QA[] }> 
       },
       {
         q: '¿Ofrecen mantenimiento y soporte después del lanzamiento?',
-        a: 'Sí. Tenemos planes de soporte continuo con monitoreo 24/7, respaldos automáticos, actualizaciones de seguridad y mejoras.',
+        a: 'Sí. Con el Plan Cuidado (desde S/690 al mes sin IGV) tu web tiene monitoreo automático con alertas, respaldos, actualizaciones de seguridad y horas de mejoras cada mes.',
       },
     ],
   },

@@ -1,0 +1,184 @@
+---
+/** /es/shopify-peru/ — "Shopify Perú Listo" (MAT-60). Copy: CMO `landing-shopify-peru`. One CTA: WhatsApp SHOPIFY. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import ShopifyCta from '../../components/conversion/ShopifyCta.astro';
+import { SITE } from '../../data/site';
+import { SHOPIFY as S, SHOPIFY_PATHS as P, isLive, tiendaProHref } from '../../data/shopifyPeru';
+import '../../styles/shopify.css';
+
+const path = P.es;
+const url = new URL(path, SITE.url).toString();
+const title = "Tienda Shopify en Perú lista para vender | Mathyu's Solutions";
+const description = `Tu tienda Shopify lista para Perú en ${S.weeks} semanas: tarjeta, Yape y Plin, envíos Shalom y Olva con seguimiento y boleta SUNAT. ${S.priceLabel}. Escribe SHOPIFY.`;
+
+const faq = [
+  { q: '¿Cuánto cuesta la suscripción de Shopify?', a: 'Depende del plan que elijas, y la pagas tú directo a Shopify. Los precios están en dólares y cambian, así que revísalos en la web de Shopify; en la llamada te digo qué plan alcanza para empezar.' },
+  { q: '¿Mi tienda va a aceptar Yape y Plin?', a: 'Se cobra con Culqi o Izipay. Yape y Plin dependen de que la app de la pasarela que elijas los tenga activos en Shopify en ese momento. Lo verificamos juntos antes de empezar; si no están disponibles, te lo decimos antes de que pagues nada.' },
+  { q: 'Ya tengo una tienda en WooCommerce, Wix o Tiendanube. ¿Pueden pasarla a Shopify?', a: `Sí. La migración se cotiza aparte, desde ${S.migrationFrom}, según cuántos productos, clientes y pedidos haya que pasar.` },
+  { q: 'Tengo más de 50 productos. ¿Qué pasa?', a: `El paquete incluye la carga de hasta 50 productos con sus variantes. Cada 50 productos adicionales cuestan ${S.extra50}. Si tienes cientos de productos con reglas especiales, quizá te convenga más la Tienda Pro.` },
+  { q: 'Ya tengo Shopify, pero sin Yape, envíos ni boleta. ¿Me ayudan?', a: 'Sí. No hace falta empezar de cero: revisamos tu tienda y cotizamos solo lo que le falta.' },
+  { q: '¿Cómo se paga?', a: `En 3 partes: 40 % al iniciar, 40 % al aprobar el diseño y 20 % al publicar. El precio (${S.priceLabel}) no incluye IGV.` },
+  { q: '¿Qué pasa después de los 30 días de garantía?', a: 'La tienda es tuya y puedes manejarla sola. Si quieres que sigamos cuidándola (cambios, nuevas funciones, soporte), hay planes de mantenimiento mensual.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Shopify Perú Listo',
+    serviceType: 'Configuración de tienda Shopify para Perú',
+    description,
+    url,
+    areaServed: { '@type': 'Country', name: 'Perú' },
+    provider: { '@type': 'ProfessionalService', name: SITE.name, url: SITE.url, telephone: SITE.phoneE164,
+      address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: SITE.country } },
+    offers: { '@type': 'Offer', url, price: S.price, priceCurrency: 'PEN', availability: 'https://schema.org/InStock',
+      priceSpecification: { '@type': 'PriceSpecification', price: S.price, priceCurrency: 'PEN', valueAddedTaxIncluded: false } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/es/', SITE.url).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Shopify Perú', item: url },
+    ],
+  },
+];
+const twenty = isLive('/es/casos/twenty/');
+---
+<BaseLayout title={title} description={description} lang="es" path={path} esHref={P.es} enHref={P.en} ogImage="/og-shopify-peru.png">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <Nav lang="es" />
+  <main class="shp" id="top">
+    <!-- 1. Hero -->
+    <section class="block">
+      <div class="wrap">
+        <nav class="shp-crumbs mono" aria-label="Breadcrumb"><a href="/es/">Inicio</a> / <span>Shopify Perú</span></nav>
+        <span class="shp-eyebrow mono">Shopify Perú Listo</span>
+        <h1>Tu tienda Shopify lista para vender en Perú desde el primer día</h1>
+        <p class="lead">Shopify te da el catálogo y el carrito. Nosotros le sumamos lo que espera un cliente peruano: pagar con tarjeta, Yape o Plin, ver dónde está su pedido de Shalom u Olva y recibir su boleta electrónica.</p>
+        <p class="shp-price mono">{S.priceLabel} + IGV · lista en {S.weeks.replace('–', ' a ')} semanas · la tienda queda a tu nombre</p>
+        <ShopifyCta lang="es" location="hero" note="Te responde la persona que arma tu tienda. Sin compromiso." />
+      </div>
+    </section>
+
+    <!-- 2. Problema -->
+    <section class="block">
+      <div class="wrap">
+        <h2>Shopify no viene configurado para Perú</h2>
+        <p>Abrir una tienda en Shopify toma una tarde. Dejarla lista para vender aquí, no tanto:</p>
+        <ul class="shp-list">
+          <li><b>Pagos:</b> tus clientes quieren pagar con Yape o Plin, no solo con tarjeta, y eso depende de conectar bien una pasarela peruana.</li>
+          <li><b>Envíos:</b> si tu cliente no sabe dónde está su paquete de Shalom u Olva, te lo pregunta por WhatsApp. Una y otra vez.</li>
+          <li><b>SUNAT:</b> cada venta necesita su boleta o factura electrónica, y hacerla a mano no escala.</li>
+          <li><b>Lo legal:</b> el Libro de Reclamaciones virtual y las políticas de cambio y envío son obligatorios.</li>
+        </ul>
+        <p>Si vendes por Instagram o WhatsApp y cobras con Yape a mano, el salto a una tienda online debería quitarte trabajo, no darte un proyecto técnico más.</p>
+      </div>
+    </section>
+
+    <!-- 3. Qué incluye -->
+    <section class="block">
+      <div class="wrap">
+        <h2>Todo lo que tu tienda necesita para vender en Perú</h2>
+        <ol class="shp-list">
+          <li><b>Tienda Shopify con tu marca</b>: tema gratuito adaptado a tu logo y colores, en español y pensado para celular.</li>
+          <li><b>Hasta 50 productos cargados</b>, con tallas y colores, a partir de tu Excel.</li>
+          <li><b>Pagos con tarjeta, Yape y Plin</b> con Culqi o Izipay.*</li>
+          <li><b>Envíos a Lima y provincias</b> con tarifas por zona y seguimiento de Shalom y Olva para tu cliente.**</li>
+          <li><b>Boleta y factura electrónica SUNAT</b> automática por cada pedido pagado.**</li>
+          <li><b>Libro de Reclamaciones virtual</b> y políticas de envío, cambios y privacidad.</li>
+          <li><b>Dominio propio, Google Analytics y píxel de Meta</b>, más SEO básico (títulos, descripciones y sitemap).</li>
+          <li><b>Botón de WhatsApp</b> en toda la tienda.</li>
+          <li><b>1 hora de capacitación grabada</b> para que manejes pedidos, productos y descuentos tú solo.</li>
+          <li><b>30 días de garantía</b> después de publicar.</li>
+        </ol>
+        <div class="shp-small">
+          <p>*Yape y Plin dependen de que la app de la pasarela los tenga activos en Shopify al momento del proyecto; lo verificamos contigo antes de empezar.</p>
+          <p>**El seguimiento de envíos y la boleta automática los conectamos a tu Shopify nosotros, con Mathyu's APIs. Su mensualidad va aparte: desde S/45 al mes (un courier + SUNAT) o S/59 al mes (Shalom + Olva + SUNAT), según los planes publicados en <a href="https://apis.mathyusolutions.com/pricing" target="_blank" rel="noopener">apis.mathyusolutions.com/pricing</a>. Mientras dura el proyecto se usa la prueba gratis. Si ya usas una app de facturación, la podemos mantener.</p>
+        </div>
+        <p><b>No incluye:</b> la suscripción de Shopify (la pagas tú, directo a Shopify), la mensualidad de Mathyu's APIs, las comisiones de la pasarela, apps o temas de pago, y fotos o textos de producto.</p>
+        <ShopifyCta lang="es" location="medio" />
+      </div>
+    </section>
+
+    <!-- 4. Cómo trabajamos -->
+    <section class="block">
+      <div class="wrap">
+        <h2>De tu Excel a tu primera venta en {S.weeks.replace('–', ' a ')} semanas</h2>
+        <div class="shp-table-wrap">
+          <table>
+            <thead><tr><th scope="col">Paso</th><th scope="col">Qué pasa</th><th scope="col">Pago</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1. Llamada de 15 minutos</th><td>Me cuentas qué vendes y cómo vendes hoy. Te digo si te conviene Shopify o algo a medida, y qué no necesitas.</td><td>—</td></tr>
+              <tr><th scope="row">2. Inicio</th><td>Creamos tu tienda y verificamos contigo que la pasarela tenga Yape y Plin activos. Tú me pasas logo, productos y fotos.</td><td>40 %</td></tr>
+              <tr><th scope="row">3. Diseño aprobado</th><td>Ves tu tienda con tus productos y pides cambios.</td><td>40 %</td></tr>
+              <tr><th scope="row">4. Publicación</th><td>Conectamos dominio, pagos, envíos y boleta; hacemos compras de prueba y te transferimos la tienda. Te queda la capacitación grabada.</td><td>20 %</td></tr>
+              <tr><th scope="row">5. Garantía</th><td>30 días para corregir cualquier error.</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La cuenta de Shopify, el dominio y los datos de tus clientes quedan <b>a tu nombre</b> desde el primer día.</p>
+      </div>
+    </section>
+
+    <!-- 5. ¿Shopify o a medida? -->
+    <section class="block">
+      <div class="wrap">
+        <div class="shp-card">
+          <h2>Cuándo te conviene más la Tienda Pro</h2>
+          <p>Shopify Perú Listo es para ti si tu catálogo es estándar, quieres manejar la tienda tú solo y necesitas vender en menos de un mes.</p>
+          <p>Te conviene la <b>Tienda Pro</b> (a medida, desde {S.tiendaProFrom}, 4 a 6 semanas, con 3 meses de mantenimiento incluidos) si:</p>
+          <ul class="shp-list">
+            <li>Tienes <b>tienda física</b> y quieres ver stock y ventas de la tienda y de la web en un solo panel{twenty ? <Fragment>, como hicimos con <a href="/es/casos/twenty/">Twenty</a></Fragment> : ''}.</li>
+            <li>Tienes <b>reglas propias</b>: precios por mayor, cotizaciones, combos o suscripciones, que en Shopify terminan dependiendo de varias apps de pago.</li>
+            <li><b>No quieres pagar una suscripción mensual en dólares.</b></li>
+          </ul>
+          <div class="shp-links">
+            <a href={tiendaProHref()}>{tiendaProHref().includes('#') ? 'Ver la Tienda Pro en Precios' : 'Ver la Tienda Pro'} →</a>
+            <a href={P.article}>Lee la comparación completa →</a>
+          </div>
+          <p class="shp-small">¿No sabes cuál? Escribe SHOPIFY y te lo digo con honestidad, aunque la respuesta sea "todavía no necesitas una tienda".</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Quién está detrás -->
+    <section class="block">
+      <div class="wrap">
+        <h2>Hablas directo con quien arma tu tienda</h2>
+        <p>Mathyu's Solutions es un estudio de desarrollo de Lima dirigido por <b>Mathyu Cardozo</b>, desarrollador senior con más de 6 años de experiencia en sectores donde un error en un pago no se perdona, como la banca y las telecomunicaciones, además de IA en producción y proyectos para empresas de Estados Unidos.</p>
+        <p>No hay vendedores ni intermediarios: la persona que te responde por WhatsApp es la que configura tus pagos, tus envíos y tu boleta. Cuando el proyecto lo pide, suma especialistas de su red de confianza.</p>
+      </div>
+    </section>
+
+    <!-- 7. FAQ -->
+    <section class="block">
+      <div class="wrap">
+        <h2>Preguntas frecuentes</h2>
+        {faq.map((f) => <details class="shp-faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </section>
+
+    <!-- 8. Cierre -->
+    <section class="block shp-final">
+      <div class="wrap">
+        <h2>¿Tu negocio está listo para vender online?</h2>
+        <p>Escríbeme <b>SHOPIFY</b> por WhatsApp y cuéntame qué vendes. En una llamada de 15 minutos te digo si te conviene Shopify, una tienda a medida o seguir un tiempo más con WhatsApp.</p>
+        <ShopifyCta lang="es" location="cierre" note={`${SITE.phone} · Lima, Perú · Atendemos todo el país`} />
+      </div>
+    </section>
+  </main>
+  <Footer lang="es" />
+  <ContactModal lang="es" />
+  <SiteBehavior lang="es" />
+</BaseLayout>

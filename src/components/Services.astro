@@ -12,6 +12,14 @@ const { lang } = Astro.props;
 const tt = translator(lang, 'biz');
 const tb = translator(lang, 'biz');
 const moreLabel = lang === 'es' ? 'Ver más →' : 'Learn more →';
+// ES-only landings per panel (MAT-15, MAT-37, MAT-23, MAT-43). No data-i18n on purpose: the
+// Negocio/Técnico toggle rewrites data-i18n texts and would wipe these links.
+const landingLinks: Record<string, { href: string; label: string }> = {
+  web: { href: '/es/tienda-online-peru/', label: 'Tienda online con Yape y Culqi' },
+  mobile: { href: '/es/desarrollo-mvp-peru/', label: 'MVP para startups' },
+  ai: { href: '/es/chatbot-whatsapp-peru/', label: 'Chatbot de WhatsApp con IA' },
+  devops: { href: '/es/mantenimiento-web-lima/', label: 'Mantenimiento web mensual' },
+};
 
 const services = [
   {
@@ -84,6 +92,9 @@ const services = [
                   ))}
                 </ul>
                 <a class="ghost-btn" href={servicePageHref(s.id as PanelId, lang)}>{moreLabel}</a>
+                {lang === 'es' && landingLinks[s.id] && (
+                  <a class="ghost-btn" href={landingLinks[s.id].href}>{landingLinks[s.id].label} →</a>
+                )}
               </div>
               <div>
                 <div class="svc-stack">
@@ -106,5 +117,16 @@ const services = [
         })}
       </div>
     </div>
+    {lang === 'es' && (
+      <p class="svc-tools">
+        ¿Aún no sabes qué necesitas? Prueba nuestras <a href="/es/herramientas-gratis/">herramientas gratis</a>: costo de tu
+        tienda online, diagnóstico de tu idea de app y horas que te ahorra un chatbot.
+      </p>
+    )}
   </div>
 </section>
+
+<style>
+  .svc-tools { margin: 28px 0 0; color: var(--fg-dim); font-size: 15px; line-height: 1.6; }
+  .svc-tools a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>

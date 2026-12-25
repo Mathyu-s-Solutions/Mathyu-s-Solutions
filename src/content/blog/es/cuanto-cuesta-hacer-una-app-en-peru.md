@@ -11,7 +11,7 @@ featured: true
 tags: ["Apps móviles", "Precios", "Perú"]
 faqs:
   - q: "¿Cuál es el precio mínimo para hacer una app en Perú?"
-    a: "Un MVP funcional con una sola plataforma y un flujo principal arranca desde S/ 2,500 (US$ 1,000 para clientes fuera de Perú). Por debajo de ese rango normalmente estás comprando una plantilla, no una app hecha para tu negocio."
+    a: "En Mathyu's Solutions, un MVP (la primera versión de tu app, lista para tus primeros usuarios) cuesta S/18,500 sin IGV. Si antes quieres validar la idea, el Sprint de validación cuesta S/3,700 sin IGV. Por debajo de ciertos rangos normalmente estás comprando una plantilla, no una app hecha para tu negocio."
   - q: "¿Es más barato hacer la app para Android primero?"
     a: "Suele serlo: la publicación en Google Play es más rápida y barata que la revisión de Apple. Si tu público en Perú es mayoritariamente Android, lanzar primero ahí y sumar iOS después es una forma legítima de repartir la inversión."
   - q: "¿Cuánto cuesta mantener una app al año?"
@@ -21,6 +21,8 @@ faqs:
 ---
 
 Es la primera pregunta que nos hace casi todo el mundo, y la respuesta honesta es incómoda: **depende**. Pero "depende" no te sirve para armar un presupuesto. Así que aquí van rangos reales, qué hay detrás de cada uno y —lo más útil— **qué es exactamente lo que mueve el precio**, para que puedas comparar cotizaciones sin quedarte solo con el número final.
+
+¿Es tu primera versión? Lee [cuánto cuesta un MVP para tu startup](/es/blog/cuanto-cuesta-mvp-app-startup-peru/).
 
 ## Rangos de precio por tipo de app
 
@@ -86,6 +88,8 @@ Ese último punto es el más importante y el que menos se pregunta. El código y
 ## Entonces, ¿cuánto deberías invertir?
 
 Si estás validando una idea, no gastes S/ 40,000 en la versión 1. Invierte lo mínimo para poner algo real en manos de usuarios reales, mide, y decide con datos qué construir después. Casi todo lo que crees que es imprescindible en la versión 1, no lo es.
+
+Si tu caso es una startup, mira [qué incluye el desarrollo de un MVP en Perú, su precio y plazos](/es/desarrollo-mvp-peru/). ¿No sabes si tu idea está lista para construirse? Haz el [diagnóstico gratis de tu idea de app](/es/diagnostico-idea-app/): son 2 minutos.
 
 Si ya tienes un negocio con clientes y la app va a resolver un problema concreto —pedidos, reservas, fidelización, control interno— entonces sí tiene sentido invertir en algo sólido desde el arranque, porque el retorno es medible desde el primer mes.
 

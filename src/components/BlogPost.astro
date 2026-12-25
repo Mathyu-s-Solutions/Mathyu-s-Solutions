@@ -1,7 +1,7 @@
 ---
+import { waAttrs, waCta } from '../data/waCta';
 import { render } from 'astro:content';
 import type { Lang } from '../i18n/utils';
-import { SITE } from '../data/site';
 import { BLOG_UI, formatDate, postHref, readingMinutes, type Post } from '../data/blog';
 import { SERVICES } from '../data/services';
 import Nav from './Nav.astro';
@@ -16,7 +16,7 @@ const { lang, post, related } = Astro.props;
 const ui = BLOG_UI[lang];
 const { Content, headings } = await render(post);
 
-const waHref = `https://wa.me/${SITE.whatsapp}`;
+const waFinal = waCta(Astro.url.pathname, 'final');
 const service = SERVICES.find((s) => s.id === post.data.service);
 
 // Only H2s make a useful table of contents, and only if there are enough of
@@ -96,10 +96,16 @@ const hasToc = toc.length > 2;
         <h2>{ui.ctaTitle}</h2>
         <p>{ui.ctaText}</p>
         <div class="hero-cta" style="justify-content:center;">
-          <button class="btn" type="button" data-modal-open>
-            <span>{ui.ctaButton}</span><span class="arr" aria-hidden="true">→</span>
-          </button>
-          <a class="btn btn-secondary" href={waHref} target="_blank" rel="noopener">{ui.ctaWhatsapp}</a>
+          {waFinal?.label ? (
+            <a class="btn" {...waAttrs(Astro.url.pathname, 'final')} target="_blank" rel="noopener"><span>{waFinal.label}</span><span class="arr" aria-hidden="true">→</span></a>
+          ) : (
+            <Fragment>
+              <button class="btn" type="button" data-modal-open>
+                <span>{ui.ctaButton}</span><span class="arr" aria-hidden="true">→</span>
+              </button>
+              <a class="btn btn-secondary" {...waAttrs(Astro.url.pathname, 'final')} target="_blank" rel="noopener">{ui.ctaWhatsapp}</a>
+            </Fragment>
+          )}
         </div>
         {service && (
           <p class="blog-cta-link">

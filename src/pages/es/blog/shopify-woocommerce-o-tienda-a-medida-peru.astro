@@ -1,0 +1,196 @@
+---
+/** Blog: "Shopify, WooCommerce o tienda a medida en Perú" (MAT-60). Copy: CMO `articulo-shopify-vs-medida`. */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Nav from '../../../components/Nav.astro';
+import Footer from '../../../components/Footer.astro';
+import SiteBehavior from '../../../components/SiteBehavior.astro';
+import ContactModal from '../../../components/ContactModal.astro';
+import ShopifyCta from '../../../components/conversion/ShopifyCta.astro';
+import { SITE } from '../../../data/site';
+import { SHOPIFY as S, SHOPIFY_PATHS as P, isLive, tiendaProHref } from '../../../data/shopifyPeru';
+import '../../../styles/shopify.css';
+
+/** Set to the real deploy date when this goes live (Article.datePublished). */
+const PUBLISHED = '2026-12-24';
+
+const path = P.article;
+const url = new URL(path, SITE.url).toString();
+const title = 'Shopify, WooCommerce o tienda a medida en Perú: cuál elegir';
+const description = 'Comparamos Shopify, WooCommerce y una tienda a medida para vender en Perú: Yape y Plin, Shalom y Olva, SUNAT, costos mensuales y cuándo conviene cada una.';
+const h1 = 'Shopify, WooCommerce o tienda a medida en Perú: cuál te conviene';
+const image = new URL('/og-shopify-vs-medida.png', SITE.url).toString();
+
+const faq = [
+  { q: '¿Shopify acepta Yape y Plin en Perú?', a: 'Se puede cobrar con pasarelas peruanas como Culqi o Izipay a través de su app en Shopify. Yape y Plin dependen de que esa app los tenga activos al momento de armar la tienda, así que conviene verificarlo antes de empezar.' },
+  { q: '¿Qué es más barato, Shopify o WooCommerce?', a: 'Depende del tiempo que mires. WooCommerce no cobra licencia, pero pagas hosting, plugins y mantenimiento. Shopify cobra una suscripción mensual en dólares, más apps. Compara el costo de un año completo, no solo el primer mes.' },
+  { q: '¿Puedo empezar en Shopify y luego pasar a una tienda a medida?', a: 'Sí. Es un camino razonable: validas con Shopify y migras cuando la plataforma te limite. Puedes exportar tus productos, clientes y pedidos; el diseño, en cambio, se rehace.' },
+  { q: '¿Cuánto demora cada opción?', a: `Una tienda Shopify bien configurada para Perú toma de ${S.weeks.replace('–', ' a ')} semanas con nosotros. Una tienda a medida, de 4 a 6 semanas según el alcance.` },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: h1,
+    description,
+    image: [image],
+    inLanguage: 'es-PE',
+    datePublished: PUBLISHED,
+    dateModified: PUBLISHED,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    author: { '@type': 'Person', name: 'Mathyu Cardozo', url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: new URL('/favicon.svg', SITE.url).toString() } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/es/', SITE.url).toString() },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/es/blog/', SITE.url).toString() },
+      { '@type': 'ListItem', position: 3, name: title, item: url },
+    ],
+  },
+];
+
+const twenty = isLive('/es/casos/twenty/');
+const calc = isLive('/es/calculadora-tienda-online/');
+const costo = isLive('/es/blog/cuanto-cuesta-tienda-online-peru/');
+const yape = isLive('/es/blog/aceptar-yape-plin-tarjeta-tienda-online/');
+const tp = tiendaProHref();
+---
+<BaseLayout title={title} description={description} lang="es" path={path} esHref={path} enHref={null} ogImage="/og-shopify-vs-medida.png" ogType="article">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <Nav lang="es" />
+  <main class="shp" id="top">
+    <article class="block">
+      <div class="wrap shp-article">
+        <nav class="shp-crumbs mono" aria-label="Breadcrumb"><a href="/es/">Inicio</a> / <a href="/es/blog/">Blog</a> / <span>Shopify, WooCommerce o a medida</span></nav>
+        <h1>{h1}</h1>
+        <p class="shp-byline mono">Por Mathyu Cardozo · <time datetime={PUBLISHED}>{new Date(PUBLISHED + 'T12:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p>
+
+        <figure class="shp-figure">
+          <svg viewBox="0 0 1200 520" role="img" aria-label="Comparación de Shopify, WooCommerce y tienda a medida para vender en Perú">
+            <rect width="1200" height="520" rx="24" fill="#11161b" />
+            <g fill="none" stroke="#7fd99a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+              <!-- cart -->
+              <path d="M140 170h40l40 150h180l30-110H200" /><circle cx="250" cy="360" r="16" /><circle cx="380" cy="360" r="16" />
+              <!-- gear -->
+              <circle cx="600" cy="250" r="45" />
+              <path d="M600 150v35M600 315v35M500 250h35M665 250h35M530 180l25 25M645 295l25 25M530 320l25-25M645 205l25-25" />
+              <!-- blueprint -->
+              <rect x="870" y="160" width="200" height="190" rx="10" /><path d="M870 220h200M940 220v130M940 290h130" />
+            </g>
+            <g font-family="sans-serif" font-size="40" font-weight="700" fill="#f5f7fa" text-anchor="middle">
+              <text x="290" y="450">Shopify</text><text x="600" y="450">WooCommerce</text><text x="970" y="450">A medida</text>
+            </g>
+          </svg>
+        </figure>
+
+        <p>"¿Me hago la tienda en Shopify, en WooCommerce o me la hacen a medida?" Es la duda que más escucho de negocios que ya venden por Instagram o WhatsApp y quieren dar el salto. La respuesta corta: <strong>las tres sirven, pero para negocios distintos.</strong> La respuesta útil depende de cómo vendes hoy, cuánto quieres manejar tú y qué tiene que conectarse con tu tienda.</p>
+        <p>Soy Mathyu Cardozo, desarrollador senior con más de 6 años de experiencia, y armo tiendas online para negocios peruanos con Mathyu's Solutions. Trabajo con las tres opciones, así que no tengo que venderte ninguna en particular. En esta guía te cuento cómo elegir.</p>
+
+        <h2>Lo que una tienda tiene que resolver en Perú</h2>
+        <p>Antes de comparar plataformas, define qué tiene que hacer tu tienda. En Perú, como mínimo:</p>
+        <ul>
+          <li><strong>Cobrar con tarjeta, Yape y Plin</strong> a través de una pasarela local (Culqi, Niubiz o Izipay).</li>
+          <li><strong>Despachar a Lima y provincias</strong>, idealmente con seguimiento de Shalom u Olva para que tu cliente no te pregunte "¿dónde está mi pedido?".</li>
+          <li><strong>Emitir boleta o factura electrónica SUNAT</strong> por cada venta.</li>
+          <li><strong>Tener el Libro de Reclamaciones virtual</strong> y políticas claras.</li>
+          <li><strong>Funcionar perfecto en el celular</strong>, que es desde donde compra la mayoría.</li>
+        </ul>
+        <p>Ninguna plataforma trae todo esto listo de fábrica para Perú. La diferencia está en cuánto trabajo cuesta sumarlo y quién lo mantiene después.</p>
+
+        <h2>Shopify: rápido, ordenado y con suscripción mensual</h2>
+        <p>Shopify es una plataforma alojada: pagas una suscripción y ellos se encargan del hosting, la seguridad y las actualizaciones.</p>
+        <h3>A favor</h3>
+        <ul>
+          <li>Se arma rápido. Con alguien que sepa configurarla, en pocas semanas estás vendiendo.</li>
+          <li>El panel es simple: cargas productos, ves pedidos y creas descuentos sin ayuda.</li>
+          <li>No te preocupas por servidores ni actualizaciones de seguridad.</li>
+        </ul>
+        <h3>En contra</h3>
+        <ul>
+          <li><strong>Pagas cada mes, en dólares.</strong> La suscripción depende del plan; revisa los precios vigentes en la web de Shopify, porque cambian. A eso se suman las apps de pago que instales.</li>
+          <li><strong>Los pagos peruanos dependen de apps.</strong> Yape y Plin llegan a través de la app de la pasarela en Shopify, y conviene verificar antes de empezar que estén activos.</li>
+          <li><strong>Las reglas especiales cuestan.</strong> Precios por mayor, cotizaciones o unir tu tienda física suelen requerir varias apps, cada una con su mensualidad.</li>
+        </ul>
+        <p><strong>Conviene si:</strong> tu catálogo es estándar, quieres manejar la tienda tú solo y necesitas vender en menos de un mes.</p>
+        <p>Para ese caso armamos <a href={P.es}>Shopify Perú Listo</a>: tu tienda Shopify con tarjeta, Yape y Plin, envíos Shalom y Olva con seguimiento, boleta SUNAT y Libro de Reclamaciones, por <strong>{S.priceLabel} + IGV en {S.weeks.replace('–', ' a ')} semanas</strong>. La suscripción de Shopify la pagas tú, directo a Shopify.</p>
+
+        <h2>WooCommerce: flexible, pero tú eres el dueño del mantenimiento</h2>
+        <p>WooCommerce es un plugin gratuito que convierte un sitio WordPress en tienda. No pagas licencia, pero necesitas tu propio hosting.</p>
+        <h3>A favor</h3>
+        <ul>
+          <li><strong>Control total.</strong> El sitio está en tu hosting y puedes moverlo cuando quieras.</li>
+          <li><strong>Muchísimos plugins y temas</strong>, y las pasarelas peruanas suelen ofrecer el suyo para WooCommerce.</li>
+          <li>Buen punto de partida si ya tienes una web en WordPress o un blog con tráfico.</li>
+        </ul>
+        <h3>En contra</h3>
+        <ul>
+          <li><strong>El mantenimiento es tuyo.</strong> WordPress, el tema y cada plugin se actualizan por separado. Si uno no es compatible con otro, la tienda puede romperse justo en el checkout.</li>
+          <li><strong>"Gratis" no es gratis.</strong> Hosting, dominio, certificado SSL, temas y plugins premium se pagan, y muchos van en dólares.</li>
+          <li><strong>La velocidad depende de tu hosting</strong> y de cuántos plugins tengas. Un hosting barato con 30 plugins suele ser una tienda lenta en el celular.</li>
+        </ul>
+        <p><strong>Conviene si:</strong> ya tienes WordPress, alguien de confianza lo mantiene y quieres flexibilidad sin pagar una suscripción de plataforma.</p>
+
+        <h2>Tienda a medida: hecha para tu forma de vender</h2>
+        <p>Una tienda a medida se programa para tu negocio: tu catálogo, tus reglas de envío, tus pagos y, si lo necesitas, conectada a tu tienda física o a tu sistema.</p>
+        <h3>A favor</h3>
+        <ul>
+          <li><strong>Haces exactamente lo que tu negocio necesita</strong>, sin depender de que exista una app.</li>
+          <li><strong>No pagas suscripción de plataforma</strong> ni una app por cada función.</li>
+          <li><strong>Unes canales.</strong> Por ejemplo, ver juntas las ventas de la tienda física y de la web.</li>
+        </ul>
+        <h3>En contra</h3>
+        <ul>
+          <li>La inversión inicial es mayor y toma más tiempo.</li>
+          <li>Necesitas a alguien que la mantenga (igual que con WooCommerce).</li>
+        </ul>
+        <p><strong>Conviene si:</strong> ya vendes de forma constante y la plantilla se te queda chica, tienes tienda física, o tienes reglas propias (por mayor, cotizaciones, combos, suscripciones).</p>
+        <p>Un ejemplo es {twenty ? <a href="/es/casos/twenty/">Twenty</a> : 'Twenty'}, una marca de Gamarra: su tienda online a medida se conecta con un panel donde el dueño ve juntas las ventas de la tienda física y de la web, por vendedor y por medio de pago, sin cuadrar a mano. Eso es justo lo que una plantilla no resuelve bien.</p>
+        <p>En Mathyu's Solutions, la <strong>Tienda Pro</strong> es esta opción: desde <strong>{S.tiendaProFrom}</strong>, en 4 a 6 semanas y con 3 meses de mantenimiento incluidos. <a href={tp}>{tp.includes('#') ? 'Ver la Tienda Pro en Precios' : 'Ver la Tienda Pro'}</a>.</p>
+
+        <h2>Comparación rápida</h2>
+        <div class="shp-table-wrap">
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col">Shopify</th><th scope="col">WooCommerce</th><th scope="col">A medida</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Velocidad para empezar</th><td>Alta</td><td>Media</td><td>Media-baja</td></tr>
+              <tr><th scope="row">Pago mensual de plataforma</th><td>Sí (en dólares)</td><td>No, pero pagas hosting y plugins</td><td>No</td></tr>
+              <tr><th scope="row">Yape y Plin</th><td>Vía app de la pasarela (verificar)</td><td>Vía plugin de la pasarela</td><td>Integración directa</td></tr>
+              <tr><th scope="row">Shalom/Olva y SUNAT</th><td>Con apps o integración</td><td>Con plugins o integración</td><td>Integración directa</td></tr>
+              <tr><th scope="row">Mantenimiento técnico</th><td>Lo hace Shopify</td><td>Tú o tu proveedor</td><td>Tu proveedor</td></tr>
+              <tr><th scope="row">Reglas especiales y tienda física</th><td>Difícil, varias apps</td><td>Posible, con riesgo de plugins</td><td>Lo natural</td></tr>
+              <tr><th scope="row">Te puedes llevar tu tienda</th><td>Exportas datos, no el diseño</td><td>Sí</td><td>Sí</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Cómo decidir en 3 preguntas</h2>
+        <ol>
+          <li><strong>¿Vendes hoy de forma constante?</strong> Si todavía no tienes pedidos por redes, quizás no necesitas una tienda: empieza con el catálogo de WhatsApp Business.</li>
+          <li><strong>¿Tu negocio tiene reglas que una plantilla no entiende?</strong> Tienda física, precios por mayor o combos especiales apuntan a una tienda a medida.</li>
+          <li><strong>¿Quieres manejarla tú solo, sin depender de nadie?</strong> Shopify es lo más simple de operar en el día a día.</li>
+        </ol>
+        {calc && <p>Si quieres un número antes de hablar con alguien, prueba la <a href="/es/calculadora-tienda-online/">calculadora de tienda online</a>.</p>}
+        {costo && <p>Si quieres ver qué mueve el precio en cada opción, lee <a href="/es/blog/cuanto-cuesta-tienda-online-peru/">cuánto cuesta una tienda online en Perú</a>.</p>}
+        {yape && <p>Para los pagos, mira <a href="/es/blog/aceptar-yape-plin-tarjeta-tienda-online/">cómo aceptar Yape, Plin y tarjeta en tu tienda online</a>.</p>}
+
+        <h2>Preguntas frecuentes</h2>
+        {faq.map((f) => <Fragment><h3>{f.q}</h3><p>{f.a}</p></Fragment>)}
+
+        <h2>¿No sabes cuál te conviene?</h2>
+        <p>Escríbeme por WhatsApp con la palabra <strong>SHOPIFY</strong> y cuéntame qué vendes y cómo vendes hoy. Te respondo yo, la persona que arma la tienda, y te digo con honestidad si te conviene Shopify, una tienda a medida o esperar un poco.</p>
+        <ShopifyCta lang="es" location="articulo-cierre" source="blog-shopify-vs-medida-wa" />
+      </div>
+    </article>
+  </main>
+  <Footer lang="es" />
+  <ContactModal lang="es" />
+  <SiteBehavior lang="es" />
+</BaseLayout>

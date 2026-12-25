@@ -1,0 +1,477 @@
+---
+/**
+ * Free tool: /es/calculadora-tienda-online/  (MAT-36)
+ * "¿Cuánto cuesta mi tienda online?" — 6 questions → recommends a template platform,
+ * Tienda Pro (from S/9,500, 4–6 weeks, 3 months of maintenance included) or
+ * "se cotiza según alcance" when the scope goes beyond the standard.
+ *
+ * Rules:
+ *  - Only prices published by the company (Tienda Pro from S/9,500). No invented ranges.
+ *    Template platforms are described without figures (their prices change and are not ours).
+ *  - ONE call to action: WhatsApp with the answers prefilled, starting with "TIENDA - ",
+ *    data-cta="calc-wa-tienda". Without JS the button still works with a generic TIENDA message.
+ *  - No backend: plain JS island (Astro <script>), nothing is sent anywhere except the
+ *    WhatsApp link the visitor chooses to open.
+ *  - Accessible: native radios/checkboxes inside <fieldset>/<legend>, keyboard by default,
+ *    result announced with aria-live, visible focus, colors from the site tokens.
+ * Self-contained: only depends on BaseLayout, Nav, Footer, ContactModal and SiteBehavior.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/calculadora-tienda-online/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── CTA (no-JS fallback; the script rewrites it with the visitor's answers) ──
+const WHATSAPP = '51994283802';
+const WA_FALLBACK_TEXT = 'TIENDA - Quiero saber cuánto costaría mi tienda online [ref: web-calc-tienda]';
+const waFallback = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(WA_FALLBACK_TEXT)}&utm_source=web&utm_medium=tool&utm_campaign=calc-tienda`;
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = '¿Cuánto cuesta tu tienda online en Perú? Calculadora gratis';
+const description =
+  'Responde 6 preguntas y descubre si te basta una plantilla o necesitas una tienda a medida con Yape, Plin, Shalom, Olva y boleta SUNAT. Gratis, en 1 minuto.';
+
+// ── Questions (copy can be edited here without touching the HTML) ───────────
+type Opt = { v: string; label: string; hint?: string };
+type Q = { id: string; legend: string; help?: string; type: 'radio' | 'checkbox'; opts: Opt[] };
+
+const questions: Q[] = [
+  {
+    id: 'productos',
+    legend: '¿Cuántos productos vas a vender?',
+    type: 'radio',
+    opts: [
+      { v: 'p20', label: 'Hasta 20' },
+      { v: 'p200', label: 'De 21 a 200' },
+      { v: 'p1000', label: 'De 201 a 1,000' },
+      { v: 'pmas', label: 'Más de 1,000' },
+    ],
+  },
+  {
+    id: 'variantes',
+    legend: '¿Tus productos tienen variantes (tallas, colores, modelos)?',
+    type: 'radio',
+    opts: [
+      { v: 'si', label: 'Sí' },
+      { v: 'no', label: 'No' },
+    ],
+  },
+  {
+    id: 'pagos',
+    legend: '¿Cómo quieres que te paguen?',
+    help: 'Puedes marcar varias.',
+    type: 'checkbox',
+    opts: [
+      { v: 'yape', label: 'Yape' },
+      { v: 'plin', label: 'Plin' },
+      { v: 'tarjeta', label: 'Tarjeta de crédito o débito' },
+    ],
+  },
+  {
+    id: 'envios',
+    legend: '¿A dónde envías?',
+    type: 'radio',
+    opts: [
+      { v: 'lima', label: 'Solo Lima (delivery propio o recojo)' },
+      { v: 'provincias', label: 'Lima y provincias, con rastreo Shalom u Olva' },
+    ],
+  },
+  {
+    id: 'sunat',
+    legend: '¿Necesitas emitir boleta o factura electrónica SUNAT en cada venta?',
+    type: 'radio',
+    opts: [
+      { v: 'si', label: 'Sí' },
+      { v: 'no', label: 'No' },
+    ],
+  },
+  {
+    id: 'fisica',
+    legend: '¿Quieres unir la tienda online con tu tienda física (ventas, stock o reportes juntos)?',
+    type: 'radio',
+    opts: [
+      { v: 'si', label: 'Sí' },
+      { v: 'no', label: 'No' },
+    ],
+  },
+];
+
+// ── Structured data (WebApplication + BreadcrumbList) ──────────────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${pageUrl}#app`,
+      name: 'Calculadora: ¿cuánto cuesta mi tienda online?',
+      description,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requiere JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'PEN' },
+      publisher: { '@id': `${ORIGIN}/#organization` },
+      author: { '@id': `${ORIGIN}/#organization` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Calculadora de tienda online', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="calc-page">
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="calc-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Calculadora de tienda online</span>
+        </nav>
+        <span class="eyebrow mono">Herramienta gratuita · 1 minuto</span>
+        <h1 class="calc-h1">¿Cuánto cuesta mi tienda online?</h1>
+        <p class="lead">
+          Responde 6 preguntas y te digo si te basta una plantilla o necesitas una tienda a medida para vender en Perú con
+          Yape, Plin, tarjeta, envíos Shalom u Olva y boleta SUNAT. Sin registrarte: tus respuestas no se guardan ni se envían.
+        </p>
+      </div>
+    </header>
+
+    <section class="block calc-block" aria-labelledby="calc-preguntas">
+      <div class="wrap calc-layout">
+        <form id="calc" class="calc-form" novalidate aria-labelledby="calc-preguntas">
+          <h2 id="calc-preguntas" class="calc-h2">Tu tienda en 6 preguntas</h2>
+          {questions.map((q, i) => (
+            <fieldset class="calc-q" data-q={q.id}>
+              <legend>
+                <span class="calc-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {q.legend}
+              </legend>
+              {q.help && <p class="calc-help" id={`${q.id}-help`}>{q.help}</p>}
+              <div class="calc-opts">
+                {q.opts.map((o) => (
+                  <label class="calc-opt">
+                    <input
+                      type={q.type}
+                      name={q.id}
+                      value={o.v}
+                      data-label={o.label}
+                      aria-describedby={q.help ? `${q.id}-help` : undefined}
+                    />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </form>
+
+        <aside class="calc-result" aria-labelledby="calc-res-title">
+          <div class="calc-sticky">
+            <p class="eyebrow mono" id="calc-progress">0 de 6 respondidas</p>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="calc-res-title" class="calc-res-title">Responde las preguntas para ver tu resultado</h2>
+              <p id="calc-res-price" class="calc-price" hidden></p>
+              <p id="calc-res-desc" class="calc-desc">
+                Tu recomendación aparece aquí al instante. Solo usamos precios publicados por Mathyu's Solutions.
+              </p>
+            </div>
+            <ul id="calc-res-why" class="calc-why" hidden></ul>
+            <a
+              id="calc-cta"
+              class="btn calc-btn"
+              href={waFallback}
+              target="_blank"
+              rel="noopener"
+              data-cta="calc-wa-tienda"
+            >
+              <span id="calc-cta-label">Enviar mis respuestas por WhatsApp</span><span class="arr" aria-hidden="true">→</span>
+            </a>
+            <p class="calc-note">
+              Se abre WhatsApp con tus respuestas ya escritas. Te responde Mathyu, la persona que programa tu tienda. Sin compromiso.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="calc-como">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Cómo calculamos</span>
+            <h2 id="calc-como">Sin rangos inventados: solo precios publicados.</h2>
+          </div>
+          <p class="desc">
+            ¿Quieres el detalle de cada costo? Lee
+            <a href="/es/blog/cuanto-cuesta-tienda-online-peru/">cuánto cuesta una tienda online en Perú</a>
+            o mira la página de <a href="/es/tienda-online-peru/">tienda online en Perú con Culqi, Niubiz, Izipay y Yape</a>.
+          </p>
+        </div>
+        <div class="calc-grid3">
+          <article class="calc-card">
+            <h3>Plantilla</h3>
+            <p>
+              Shopify, Wix, Tiendanube o WooCommerce con un tema. Pagas una suscripción mensual a la plataforma, a veces apps
+              y comisiones. No damos montos porque esos precios cambian y no son nuestros: revisa la página de precios de cada
+              plataforma. Conviene si recién estás validando y vendes poco.
+            </p>
+          </article>
+          <article class="calc-card">
+            <h3>Tienda Pro · desde S/9,500</h3>
+            <p>
+              Tienda a medida con pagos peruanos (Culqi, Izipay o Niubiz, con Yape y Plin), envíos Shalom u Olva con rastreo,
+              boleta electrónica SUNAT automática y 3 meses de mantenimiento incluidos. Lista en 4 a 6 semanas.
+            </p>
+          </article>
+          <article class="calc-card">
+            <h3>Se cotiza según alcance</h3>
+            <p>
+              Cuando necesitas algo que va más allá de lo estándar, por ejemplo unir ventas y stock de tu tienda física o un
+              catálogo de más de 1,000 productos. Parte de la Tienda Pro y el precio final se conversa antes de empezar.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<script>
+  // Plain JS island: reads the form, recommends a plan and rewrites the single WhatsApp CTA.
+  const WHATSAPP = '51994283802';
+  const TOTAL = 6;
+
+  const form = document.getElementById('calc') as HTMLFormElement | null;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+  type Answers = {
+    productos?: string;
+    variantes?: string;
+    pagos: string[];
+    envios?: string;
+    sunat?: string;
+    fisica?: string;
+  };
+
+  function read(f: HTMLFormElement): Answers {
+    const fd = new FormData(f);
+    return {
+      productos: (fd.get('productos') as string) || undefined,
+      variantes: (fd.get('variantes') as string) || undefined,
+      pagos: fd.getAll('pagos') as string[],
+      envios: (fd.get('envios') as string) || undefined,
+      sunat: (fd.get('sunat') as string) || undefined,
+      fisica: (fd.get('fisica') as string) || undefined,
+    };
+  }
+
+  function answered(a: Answers): number {
+    return [a.productos, a.variantes, a.pagos.length ? 'x' : '', a.envios, a.sunat, a.fisica].filter(Boolean).length;
+  }
+
+  type Result = { kind: 'plantilla' | 'pro' | 'alcance'; title: string; price: string; desc: string; why: string[]; short: string };
+
+  function recommend(a: Answers): Result {
+    const why: string[] = [];
+    // Beyond the standard Tienda Pro → quoted by scope.
+    const beyond: string[] = [];
+    if (a.fisica === 'si') beyond.push('Unir la tienda online con tu tienda física (ventas, stock o reportes).');
+    if (a.productos === 'pmas') beyond.push('Un catálogo de más de 1,000 productos.');
+    if (beyond.length) {
+      return {
+        kind: 'alcance',
+        title: 'Tienda a medida: se cotiza según alcance',
+        price: 'Base: Tienda Pro desde S/9,500 + lo que se suma',
+        desc: 'Tu tienda necesita algo que va más allá de lo estándar. Parte de la Tienda Pro y el precio final se conversa por escrito antes de empezar.',
+        why: beyond,
+        short: 'Se cotiza según alcance',
+      };
+    }
+    // Signals that a template will fall short in Peru.
+    let score = 0;
+    if (a.sunat === 'si') { score += 2; why.push('Boleta o factura electrónica SUNAT en cada venta.'); }
+    if (a.envios === 'provincias') { score += 2; why.push('Envíos a provincias con rastreo Shalom u Olva.'); }
+    if (a.pagos.includes('yape') || a.pagos.includes('plin')) {
+      score += 1;
+      why.push('Cobrar con Yape o Plin confirmado automáticamente, sin revisar capturas.');
+    }
+    if (a.variantes === 'si' && a.productos && a.productos !== 'p20') {
+      score += 1;
+      why.push('Más de 20 productos con tallas, colores o modelos.');
+    }
+    if (a.productos === 'p1000') { score += 1; why.push('Un catálogo de 201 a 1,000 productos.'); }
+
+    if (score >= 2) {
+      return {
+        kind: 'pro',
+        title: 'Te conviene la Tienda Pro',
+        price: 'Desde S/9,500 · lista en 4 a 6 semanas',
+        desc: 'Incluye pagos peruanos (Culqi, Izipay o Niubiz, con Yape y Plin), envíos Shalom u Olva con rastreo, boleta electrónica SUNAT automática y 3 meses de mantenimiento.',
+        why,
+        short: 'Tienda Pro',
+      };
+    }
+    return {
+      kind: 'plantilla',
+      title: 'Puedes empezar con una plantilla',
+      price: 'Suscripción mensual de la plataforma que elijas',
+      desc: 'Con lo que necesitas hoy, una plataforma de plantilla (Shopify, Wix, Tiendanube…) puede bastar para validar. Revisa sus precios, que cambian seguido. Cuando la plantilla se te quede chica, pasas a una tienda a medida.',
+      why: [
+        'Ventas en Lima y sin boleta electrónica SUNAT por ahora.',
+        ...(a.pagos.includes('yape') || a.pagos.includes('plin')
+          ? ['Con Yape o Plin puedes empezar confirmando los pagos a mano y automatizarlos después.']
+          : []),
+      ],
+      short: 'Plantilla',
+    };
+  }
+
+  function labels(f: HTMLFormElement, name: string): string {
+    return Array.from(f.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`))
+      .map((i) => i.dataset.label || i.value)
+      .join(', ');
+  }
+
+  function waText(f: HTMLFormElement, r: Result | null): string {
+    const parts: string[] = [];
+    const add = (k: string, name: string) => {
+      const v = labels(f, name);
+      if (v) parts.push(`${k}: ${v}`);
+    };
+    add('Productos', 'productos');
+    add('Variantes', 'variantes');
+    add('Pagos', 'pagos');
+    add('Envíos', 'envios');
+    add('Boleta SUNAT', 'sunat');
+    add('Tienda física', 'fisica');
+    if (r) parts.push(`Resultado: ${r.short}`);
+    const body = parts.length ? `Hice la calculadora. ${parts.join('; ')}.` : 'Quiero saber cuánto costaría mi tienda online.';
+    return `TIENDA - ${body} [ref: web-calc-tienda]`;
+  }
+
+  function render(f: HTMLFormElement) {
+    const a = read(f);
+    const n = answered(a);
+    $('calc-progress').textContent = `${n} de ${TOTAL} respondidas`;
+
+    const title = $('calc-res-title');
+    const price = $('calc-res-price');
+    const desc = $('calc-res-desc');
+    const why = $('calc-res-why');
+    const box = f.closest('.calc-layout')?.querySelector('.calc-result');
+
+    let r: Result | null = null;
+    if (n === TOTAL) {
+      r = recommend(a);
+      title.textContent = r.title;
+      price.textContent = r.price;
+      price.hidden = false;
+      desc.textContent = r.desc;
+      why.replaceChildren(
+        ...[r.kind === 'plantilla' ? 'Por qué:' : 'Lo que lo define:', ...r.why].map((t, i) => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          if (i === 0) li.className = 'calc-why-h';
+          return li;
+        }),
+      );
+      why.hidden = false;
+      box?.setAttribute('data-kind', r.kind);
+      $('calc-cta-label').textContent = r.kind === 'plantilla' ? 'Pregúntame qué plataforma te conviene' : 'Cotizar mi tienda por WhatsApp';
+    } else {
+      title.textContent = n === 0 ? 'Responde las preguntas para ver tu resultado' : TOTAL - n === 1 ? 'Te falta 1 pregunta' : `Te faltan ${TOTAL - n} preguntas`;
+      price.hidden = true;
+      desc.textContent = "Tu recomendación aparece aquí al instante. Solo usamos precios publicados por Mathyu's Solutions.";
+      why.hidden = true;
+      box?.removeAttribute('data-kind');
+      $('calc-cta-label').textContent = 'Enviar mis respuestas por WhatsApp';
+    }
+
+    const cta = $('calc-cta') as HTMLAnchorElement;
+    // wa.me ignores utm_*; kept so outbound-click tracking (GA4) sees the campaign.
+    cta.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText(f, r))}&utm_source=web&utm_medium=tool&utm_campaign=calc-tienda`;
+  }
+
+  if (form) {
+    form.addEventListener('change', () => render(form));
+    form.addEventListener('submit', (e) => e.preventDefault());
+    render(form); // restores state if the browser kept answers (back button)
+  }
+</script>
+
+<style>
+  .calc-crumbs { font-size: 12px; color: var(--fg-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .calc-crumbs a { color: var(--fg-dim); }
+  .calc-crumbs a:hover { color: var(--accent); }
+  .calc-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 18ch; }
+  .calc-h2 { font-size: 22px; margin: 0 0 22px; }
+  .calc-block { padding-top: 0; }
+  .calc-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 40px; align-items: start; }
+
+  .calc-form { display: grid; gap: 18px; }
+  .calc-q { margin: 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); min-width: 0; }
+  .calc-q legend { float: left; width: 100%; padding: 0; margin: 0 0 14px; font-weight: 600; font-size: 17px; line-height: 1.4; color: var(--fg); }
+  .calc-q legend + * { clear: both; }
+  .calc-n { color: var(--accent); font-size: 13px; margin-right: 10px; }
+  .calc-help { margin: -6px 0 12px; font-size: 14px; color: var(--fg-dim); }
+  .calc-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .calc-opt {
+    display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+    padding: 10px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-pill, 999px);
+    font-size: 15px; color: var(--fg); background: transparent; transition: border-color .15s;
+  }
+  .calc-opt:hover { border-color: var(--accent); }
+  .calc-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+  .calc-opt:has(input:checked) { border-color: var(--accent); }
+  .calc-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .calc-sticky { position: sticky; top: 96px; padding: 28px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); }
+  .calc-result[data-kind] .calc-sticky { border-color: var(--accent); }
+  .calc-res-title { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 28px); margin: 10px 0 8px; line-height: 1.2; }
+  .calc-price { font-family: var(--font-mono); font-size: 15px; color: var(--fg); margin: 0 0 12px; padding: 8px 12px; border-left: 2px solid var(--accent); }
+  .calc-desc { margin: 0 0 14px; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .calc-why { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; font-size: 14.5px; }
+  .calc-why li { display: flex; gap: 10px; color: var(--fg); line-height: 1.5; }
+  .calc-why li:not(.calc-why-h)::before { content: '✓'; color: var(--accent); font-family: var(--font-mono); }
+  .calc-why .calc-why-h { color: var(--fg-dim); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-family: var(--font-mono); }
+  .calc-btn { width: 100%; justify-content: center; }
+  .calc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .calc-note { margin: 12px 0 0; font-size: 13px; color: var(--fg-dim); line-height: 1.5; }
+
+  .calc-page .desc a { color: var(--accent); }
+  .calc-grid3 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .calc-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .calc-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .calc-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+
+  @media (max-width: 1020px) {
+    .calc-layout { grid-template-columns: 1fr; }
+    .calc-sticky { position: static; }
+    .calc-grid3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .calc-q { padding: 18px; }
+    .calc-opt { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calc-opt { transition: none; }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+/**
+ * MAT-91 · Pillar page "Facturación electrónica por API en Perú" (source: MAT-75 `pilar-facturacion-api`).
+ * Lives outside /es/blog/ on purpose (evergreen page for the main keyword). ES only.
+ * Body: src/pillars/facturacion-electronica-api-peru.md. Not published from the source:
+ *  - the 3 sentences marked [confirmar con Mathyu] (production requirements, idempotency, SUNAT webhooks);
+ *  - links to pages that still return 404 (boleta, NC 1 a 1, SUNAT 2027 landing, Shalom/Olva posts):
+ *    the anchor text stays, the link is removed. Add them back when those pages are live.
+ * Review third-party prices every quarter (next: April 2027) and bump `modified`.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { Content, getHeadings } from '../../pillars/facturacion-electronica-api-peru.md';
+import faqs from '../../pillars/facturacion-electronica-api-peru.faqs.json';
+
+const lang = 'es' as const;
+const path = '/es/facturacion-electronica-api-peru/';
+const title = 'Facturación electrónica por API en Perú: guía y precios';
+const heading = 'Facturación electrónica por API en Perú: guía completa y comparativa 2027';
+const description =
+  'Qué es emitir boletas y facturas por API frente al portal SUNAT, beta y producción, OSE vs PSE y comparativa con precios públicos de proveedores en Perú.';
+const published = new Date('2026-12-24');
+const toc = getHeadings().filter((h) => h.depth === 2);
+---
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  path={path}
+  esHref={path}
+  enHref={null}
+  ogType="article"
+  breadcrumbs={[{ name: 'Facturación electrónica por API', path }]}
+  faqs={faqs}
+  article={{ published, section: 'SUNAT', tags: ['SUNAT', 'facturación electrónica', 'API', 'Perú'] }}
+>
+  <Nav lang={lang} />
+  <main>
+    <article class="post" id="top">
+      <div class="wrap post-shell">
+        <header class="post-header">
+          <Breadcrumbs lang={lang} items={[{ name: 'Facturación electrónica por API', path }]} />
+          <h1>{heading}</h1>
+          <p class="post-lead">{description}</p>
+          <div class="post-meta mono"><span>Por Mathyu Cardozo</span><span aria-hidden="true">·</span><span>Actualizado al 24/12/2026</span></div>
+        </header>
+        <div class="post-rail">
+          <aside class="post-toc" aria-label="Contenido">
+            <p class="mono toc-label">Contenido</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </aside>
+        </div>
+        <div class="post-main prose">
+          <Content />
+        </div>
+      </div>
+    </article>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
