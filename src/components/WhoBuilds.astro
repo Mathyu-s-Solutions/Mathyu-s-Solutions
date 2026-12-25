@@ -4,12 +4,9 @@
  * Goes right before Pricing. Anchors: #quien-programa (ES) / #who-builds (EN).
  * Self-contained: language comes from the URL (/en/... = English).
  *
- * PHOTO: until there is a portrait, an "MC" initials tile is shown.
- * When the photo exists:
- *   1. Save it as public/img/mathyu-cardozo.webp (square, at least 600x600).
- *   2. Set PHOTO_SRC below to '/img/mathyu-cardozo.webp'.
+ * PHOTO: public/img/mathyu-cardozo.webp (600x600 webp, cropped to the face).
  */
-const PHOTO_SRC: string = ''; // e.g. '/img/mathyu-cardozo.webp'
+const PHOTO_SRC = '/img/mathyu-cardozo.webp'; // 600x600, from Mathyu's portfolio (25/12/2026)
 
 const lang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
 
@@ -29,7 +26,7 @@ const copy = {
     ],
     cta: 'Escríbeme por WhatsApp',
     micro: 'Respondo personalmente en menos de 24 horas hábiles.',
-    alt: "Mathyu Cardozo, desarrollador senior y fundador de Mathyu's Solutions",
+    alt: 'Mathyu Cardozo',
   },
   en: {
     id: 'who-builds',
@@ -44,18 +41,14 @@ const copy = {
     ],
     cta: 'Message me on WhatsApp',
     micro: 'I reply personally within 24 business hours.',
-    alt: "Mathyu Cardozo, senior software engineer and founder of Mathyu's Solutions",
+    alt: 'Mathyu Cardozo',
   },
 }[lang];
 ---
 <section class="block" id={copy.id} aria-labelledby="who-builds-title">
   <div class="wrap wb">
     <div class="wb-photo reveal">
-      {PHOTO_SRC ? (
-        <img src={PHOTO_SRC} alt={copy.alt} width="600" height="600" loading="lazy" decoding="async" />
-      ) : (
-        <div class="wb-initials" role="img" aria-label={copy.alt}><span>MC</span></div>
-      )}
+      <img src={PHOTO_SRC} alt={copy.alt} width="600" height="600" loading="lazy" decoding="async" />
     </div>
     <div class="wb-text reveal">
       <span class="eyebrow mono"><span>{copy.eyebrow}</span></span>
@@ -81,27 +74,14 @@ const copy = {
     gap: 56px;
     align-items: center;
   }
-  .wb-photo img,
-  .wb-initials {
+  .wb-photo img {
     display: block;
     width: 100%;
+    height: auto;
     aspect-ratio: 1;
+    object-fit: cover;
     border-radius: 20px;
     border: 1px solid var(--line);
-  }
-  .wb-photo img { height: auto; object-fit: cover; }
-  .wb-initials {
-    display: grid;
-    place-items: center;
-    background:
-      radial-gradient(120% 120% at 0% 0%, color-mix(in oklch, var(--accent), transparent 78%), transparent 60%),
-      var(--bg-card);
-  }
-  .wb-initials span {
-    font-family: var(--font-display);
-    font-size: clamp(64px, 9vw, 120px);
-    letter-spacing: -0.04em;
-    color: var(--accent);
   }
   .wb-text h2 {
     font-family: var(--font-display);
