@@ -83,6 +83,7 @@ const guidesLabel = lang === 'es' ? 'Guías' : 'Guides';
         <h3>{PRODUCTS_UI[lang].footer}</h3>
         <ul>
           <li><a href={`${home}apis/`}>Mathyu's APIs</a></li>
+          {lang === 'es' && <li><a href="/es/facturacion-electronica-api-peru/">Facturación electrónica por API</a></li>}
           {PRODUCTS.map((p) => (
             <li><a href={p.href}>{p.short[lang]}</a></li>
           ))}

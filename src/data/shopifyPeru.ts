@@ -34,8 +34,8 @@ export const PRICING_EN = '/en/#solutions';
 export const LIVE: Record<string, boolean> = {
   '/es/casos/twenty/': true,                                   // 200 on 24/12/2026
   '/es/blog/': true,                                           // 200 on 24/12/2026
-  '/es/blog/cuanto-cuesta-tienda-online-peru/': false,         // 404 on 24/12/2026 (MAT-16)
-  '/es/blog/aceptar-yape-plin-tarjeta-tienda-online/': false,  // 404 on 24/12/2026 (MAT-16)
+  '/es/blog/cuanto-cuesta-tienda-online-peru/': true,          // MAT-16, ships in PR #5
+  '/es/blog/aceptar-yape-plin-tarjeta-tienda-online/': true,   // MAT-16, ships in PR #5
   '/es/calculadora-tienda-online/': true,                      // MAT-36, ships in PR #5
   '/es/tienda-online-a-medida/': true,                         // MAT-66, ships in PR #5
   [SHOPIFY_PATHS.article]: true,                               // ships with this branch

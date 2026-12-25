@@ -48,6 +48,11 @@ export const WA_CTA: Record<string, WaCta> = {
   '/es/blog/pasarelas-de-pago-en-peru-cual-elegir/#final': { id: 'blog-wa-pasarelas', location: 'blog-cta', msg: M.pagos, label: 'Escribir PAGOS por WhatsApp' },
   '/es/blog/cuanto-cuesta-hacer-una-app-en-peru/#final': { id: 'blog-wa-app', location: 'blog-cta', msg: M.mvp, label: 'Escribir MVP por WhatsApp' },
   '/es/blog/chatbot-whatsapp-para-empresas-peru/#final': { id: 'blog-wa-ia', location: 'blog-cta', msg: M.ia, label: 'Escribir IA por WhatsApp' },
+  // MAT-33: posts published in PR #5 (MAT-16, MAT-80, MAT-85)
+  '/es/blog/cuanto-cuesta-tienda-online-peru/#final': { id: 'blog-wa-costo-tienda', location: 'blog-cta', msg: M.tienda, label: 'Escribir TIENDA por WhatsApp' },
+  '/es/blog/aceptar-yape-plin-tarjeta-tienda-online/#final': { id: 'blog-wa-yape-plin', location: 'blog-cta', msg: M.pagos, label: 'Escribir PAGOS por WhatsApp' },
+  '/es/blog/senales-tienda-online-a-medida/#final': { id: 'blog-wa-senales-medida', location: 'blog-cta', msg: M.tienda, label: 'Escribir TIENDA por WhatsApp' },
+  '/es/blog/cuanto-cuesta-mvp-app-startup-peru/#final': { id: 'blog-wa-mvp', location: 'blog-cta', msg: M.mvp, label: 'Escribir MVP por WhatsApp' },
 
   // ── ES cases: final block (MAT-114 / MAT-118) ────────────────────────────
   '/es/casos/#final': { id: 'cases-index-wa', location: 'cases-index-cta', msg: 'PROYECTO - Vi sus casos y quiero cotizar mi proyecto' },
