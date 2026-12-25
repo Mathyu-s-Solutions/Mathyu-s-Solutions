@@ -1,0 +1,131 @@
+---
+/**
+ * MAT-26 (from MAT-5 PricingPeru): fixed-price offers per solution, shown right
+ * after the general plans. Prices decided by the CEO on 24/12/2026, all WITHOUT IGV:
+ *   Tienda Pro S/9,500 (Plus S/13,900) · MVP S/18,500 (Sprint de validación S/3,700)
+ *   Chatbot IA S/7,500 + S/450/mes · Plan Cuidado S/690 / S/1,290 al mes.
+ * Each card has ONE action: WhatsApp with the keyword the CMO approved (MAT-116/121),
+ * tagged with data-cta so the GA4 listener (MAT-97) can count it.
+ * "Ver detalles" goes to the ES landing of that offer (EN: the service page).
+ */
+import type { Lang } from '../i18n/utils';
+import { SITE } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const wa = (text: string) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+
+type Offer = {
+  id: string; name: string; tag: string; price: string; unit: string; alt: string;
+  desc: string; features: string[]; msg: string; cta: string; href: string; featured?: boolean;
+};
+
+const offers: Offer[] = [
+  {
+    id: 'tienda', featured: true,
+    name: es ? 'Tienda Pro' : 'Store Pro',
+    tag: es ? 'Tienda online' : 'Online store',
+    price: 'S/9,500', unit: es ? 'proyecto' : 'project',
+    alt: 'Plus: S/13,900',
+    desc: es ? 'Tu tienda online lista para cobrar con los medios que usa el cliente peruano.' : 'Your online store ready to take the payments Peruvian customers use.',
+    features: es
+      ? ['Pagos con tarjeta, Yape y Plin (Culqi, Niubiz o Izipay)', 'Envíos con Shalom y Olva', 'Libro de reclamaciones y SEO técnico']
+      : ['Card, Yape and Plin payments (Culqi, Niubiz or Izipay)', 'Shipping with Shalom and Olva', 'Complaints book and technical SEO'],
+    msg: es ? 'TIENDA - Quiero saber cuánto costaría mi tienda online' : 'STORE - I want a quote for my online store',
+    cta: es ? 'Escribir TIENDA' : 'Message STORE',
+    href: es ? '/es/tienda-online-peru/' : '/en/web-development/',
+  },
+  {
+    id: 'mvp',
+    name: 'MVP',
+    tag: es ? 'App o plataforma' : 'App or platform',
+    price: 'S/18,500', unit: es ? 'proyecto' : 'project',
+    alt: es ? 'Sprint de validación: S/3,700' : 'Validation sprint: S/3,700',
+    desc: es ? 'De la idea a un producto real en manos de tus primeros usuarios.' : 'From idea to a real product in the hands of your first users.',
+    features: es
+      ? ['Web o app móvil (iOS y Android)', 'Login, pagos y panel de administración', 'Avances visibles cada semana']
+      : ['Web or mobile app (iOS and Android)', 'Login, payments and admin panel', 'Visible progress every week'],
+    msg: 'MVP',
+    cta: es ? 'Escribir MVP' : 'Message MVP',
+    href: es ? '/es/desarrollo-mvp-peru/' : '/en/mobile-app-development/',
+  },
+  {
+    id: 'chatbot',
+    name: es ? 'Chatbot IA' : 'AI Chatbot',
+    tag: es ? 'WhatsApp y web' : 'WhatsApp and web',
+    price: 'S/7,500', unit: es ? '+ S/450 / mes' : '+ S/450 / month',
+    alt: es ? 'Responde con la información de tu negocio' : 'Answers with your business data',
+    desc: es ? 'Responde, califica y agenda clientes por WhatsApp aunque estés ocupado.' : 'Answers, qualifies and books customers on WhatsApp while you are busy.',
+    features: es
+      ? ['Entrenado con tu catálogo, precios y preguntas frecuentes', 'Pasa la conversación a una persona cuando hace falta', 'Mensualidad: hosting, monitoreo y mejoras']
+      : ['Trained on your catalog, prices and FAQs', 'Hands off to a human when needed', 'Monthly fee: hosting, monitoring and improvements'],
+    msg: es ? 'IA - Quiero un chatbot de WhatsApp para mi negocio' : 'AI - I want a WhatsApp chatbot for my business',
+    cta: es ? 'Escribir IA' : 'Message AI',
+    href: es ? '/es/chatbot-whatsapp-peru/' : '/en/ai-software-development/',
+  },
+  {
+    id: 'cuidado',
+    name: es ? 'Plan Cuidado' : 'Care Plan',
+    tag: es ? 'Mantenimiento' : 'Maintenance',
+    price: 'S/690', unit: es ? '/ mes' : '/ month',
+    alt: es ? 'Plus: S/1,290 / mes' : 'Plus: S/1,290 / month',
+    desc: es ? 'Tu web o sistema funcionando, sin que tengas que preocuparte.' : 'Your site or system running, worry-free.',
+    features: es
+      ? ['Monitoreo y respaldos automáticos', 'Actualizaciones de seguridad', 'Horas de mejoras cada mes']
+      : ['Monitoring and automatic backups', 'Security updates', 'Improvement hours every month'],
+    msg: es ? 'CUIDADO - Quiero el Plan Cuidado para mi web' : 'CARE - I want a maintenance plan for my website',
+    cta: es ? 'Escribir CUIDADO' : 'Message CARE',
+    href: es ? '/es/mantenimiento-web-lima/' : '/en/cloud-devops/',
+  },
+];
+---
+<section class="block" id={es ? 'soluciones' : 'solutions'} aria-labelledby="sol-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow mono">{es ? 'Precio cerrado por solución' : 'Fixed price per solution'}</span>
+        <h2 id="sol-h">{es ? '¿Ya sabes lo que necesitas? Estos son los precios.' : 'Know what you need? Here are the prices.'}</h2>
+      </div>
+      <p class="desc">
+        {es
+          ? 'Las cuatro soluciones que más piden mis clientes en Perú, con precio cerrado. Escríbeme la palabra clave por WhatsApp y te respondo yo.'
+          : 'The four solutions my clients in Peru ask for most, at a fixed price. Send me the keyword on WhatsApp and I will answer personally.'}
+      </p>
+    </div>
+
+    <div class="pricing sol-4">
+      {offers.map((p) => (
+        <div class={`plan reveal${p.featured ? ' featured' : ''}`} data-badge={p.featured ? (es ? 'Más pedido' : 'Most requested') : undefined}>
+          <h3>{p.name}</h3>
+          <span class="tag">{p.tag}</span>
+          <div class="price">{p.price} <small>{p.unit}</small></div>
+          <p class="sol-alt mono">{p.alt}</p>
+          <p class="pdesc">{p.desc}</p>
+          <ul>{p.features.map((f) => <li>{f}</li>)}</ul>
+          <div class="cta">
+            <a class={p.featured ? 'btn' : 'btn btn-secondary'} href={wa(p.msg)} target="_blank" rel="noopener"
+              data-cta={`pricing-wa-${p.id}-${lang}`} data-cta-location="home-pricing-solutions">
+              <span>{p.cta}</span><span class="arr" aria-hidden="true">→</span>
+            </a>
+            <a class="sol-more" href={p.href}>{es ? 'Ver detalles' : 'Details'} →</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="sol-note">
+      {es
+        ? 'Precios en soles, sin IGV. El alcance final se confirma por escrito antes de empezar.'
+        : 'Prices in Peruvian soles (PEN), excluding IGV (VAT). Final scope is confirmed in writing before we start.'}
+    </p>
+  </div>
+</section>
+
+<style>
+  .sol-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1100px) { .sol-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .sol-4 { grid-template-columns: 1fr; } }
+  .sol-alt { font-size: 12px; color: var(--accent); margin: 0 0 14px; }
+  .sol-more { display: block; text-align: center; margin-top: 10px; font-size: 13px; color: var(--fg-dim); }
+  .sol-note { margin-top: 22px; text-align: center; color: var(--fg-muted); font-size: 13px; }
+</style>

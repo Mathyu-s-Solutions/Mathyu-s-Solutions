@@ -1,0 +1,20 @@
+---
+// MAT-24: Mathyu's APIs product page → https://mathyusolutions.com/es/apis/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+import ApisSection from '../../components/ApisSection.astro';
+
+const lang = 'es' as const;
+const title = "APIs de Shalom, Olva y SUNAT para tiendas online en Perú | Mathyu's APIs";
+const description = 'Rastrea envíos Shalom y Olva, crea guías y emite facturas y boletas SUNAT desde tu tienda con una sola API. Prueba gratis sin tarjeta. Paga con Yape o Plin.';
+---
+<BaseLayout title={title} description={description} lang={lang} path="/es/apis/" esHref="/es/apis/" enHref="/en/apis/">
+  <Nav lang={lang} />
+  <main><ApisSection lang={lang} /></main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>

@@ -39,6 +39,7 @@ const anchor = (id: string) => (isHome ? `#${id}` : `${home}#${id}`);
       <div class="nav-links">
         <a href={anchor('services')} data-i18n="nav.services">{tt('nav.services')}</a>
         <a href={casesIndexPath(lang)} data-i18n="nav.cases">{tt('nav.cases')}</a>
+        <a href={`${home}apis/`}>APIs</a>
         <a href={anchor('pricing')} data-i18n="nav.pricing">{tt('nav.pricing')}</a>
         <a href={`${home}blog/`}>Blog</a>
         <a href={anchor('contact')} data-i18n="nav.contact">{tt('nav.contact')}</a>
