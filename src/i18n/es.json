@@ -7,7 +7,7 @@
       "h1a": "Construimos", "h1b": "software serio", "h1c": "para equipos que lanzan rápido.",
       "lead": "Web, mobile (iOS & Android) e IA con DevOps integrado y despliegue en AWS, Azure o GCP. De la idea al producto, con código mantenible y métricas reales.",
       "cta1": "Empezar un proyecto", "cta2": "Ver servicios",
-      "m1": "Años de experiencia", "m2": "Clouds soportados", "m3": "Stacks principales", "m4": "Monitoreo & soporte"
+      "m1": "Años de experiencia", "m2n": "3", "m2": "Clouds soportados", "m3": "Stacks principales", "m4": "Monitoreo & soporte"
     },
     "trust": { "label": "// Stack & cloud" },
     "svc": {
@@ -67,26 +67,19 @@
       "c5p": "Sitio bilingüe (IT/EN) para un proyecto de talleres de cocina, huerto terapéutico y personal chef en Basilicata: agenda de eventos y reservas por WhatsApp.",
       "c6p": "Nuestra plataforma de APIs para ecommerce en Perú: rastreo de Shalom y Olva y facturación electrónica SUNAT, con API keys, cuotas y panel de consumo."
     },
-    "testi": {
-      "eyebrow": "04 · Testimonios", "title": "Lo que dicen los equipos con los que trabajamos.",
-      "desc": "Relaciones de largo plazo con CTOs, founders y product leads. Pocos clientes, mucho compromiso.",
-      "q1": "Sintieron el producto como propio desde la primera semana. Entregaron en tres meses lo que llevaba un año atascado.",
-      "q2": "DevOps incluido cambió todo: dejamos de apagar incendios y empezamos a iterar producto.",
-      "q3": "El equipo de IA nos llevó del prototipo al go-live en producción con métricas de evaluación que entendía hasta finanzas."
-    },
     "price": {
-      "eyebrow": "05 · Planes", "title": "Modelos de colaboración claros.",
+      "eyebrow": "06 · Planes", "title": "Modelos de colaboración claros.",
       "desc": "Trabajamos por proyecto cerrado, equipo dedicado o retainer. Sin tarifas escondidas y con visibilidad total del esfuerzo.",
       "from": "desde", "month": "/ mes", "custom": "Custom", "badge": "MÁS ELEGIDO",
       "p1h": "Launchpad", "p1t": "Proyecto cerrado", "p1d": "MVP web o mobile listo para validar mercado, con DevOps base y deploy en cloud.",
       "p1f1": "1 producto · web o mobile", "p1f2": "Diseño + desarrollo + deploy", "p1f3": "CI/CD y cloud incluidos", "p1f4": "Entrega en 6–10 semanas", "p1c": "Solicitar propuesta",
-      "p2h": "Scale", "p2t": "Equipo dedicado", "p2d": "Squad multidisciplinario integrado a tu equipo: producto + dev + DevOps + IA si aplica.",
-      "p2f1": "Squad de 3–5 personas senior", "p2f2": "Sprints, demos y métricas semanales", "p2f3": "Mobile + web + IA + cloud", "p2f4": "Compromiso mínimo 3 meses", "p2c": "Reservar squad",
+      "p2h": "Scale", "p2t": "Equipo dedicado", "p2d": "Lidero tu producto cada mes y sumo el equipo que tu proyecto necesita: producto + dev + DevOps + IA si aplica.",
+      "p2f1": "Dirijo tu proyecto y sumo especialistas de mi red de confianza cuando el alcance lo pide", "p2f2": "Sprints, demos y métricas semanales", "p2f3": "Mobile + web + IA + cloud", "p2f4": "Compromiso mínimo 3 meses", "p2c": "Reservar cupo",
       "p3h": "Enterprise", "p3t": "Retainer & SRE", "p3d": "Operación y evolución continua de plataformas críticas, con SLOs, on-call y FinOps.",
       "p3f1": "SLOs y SLAs por servicio", "p3f2": "On-call y soporte 24/7", "p3f3": "FinOps multi-cloud", "p3f4": "Roadmap conjunto trimestral", "p3c": "Hablar con un partner"
     },
     "ct": {
-      "eyebrow": "06 · Contacto", "title": "Cuéntanos tu proyecto.",
+      "eyebrow": "08 · Contacto", "title": "Cuéntanos tu proyecto.",
       "desc": "Respondemos en menos de 24 horas hábiles con una primera evaluación honesta de alcance, tiempo y costo.",
       "info": "// Contacto directo", "h": "Hablemos sin intermediarios.", "p": "Escríbenos, llámanos o agenda una reunión. Trabajamos remoto, basados en Lima — Perú.",
       "lblPhone": "Teléfono · WhatsApp", "lblMail": "Email", "lblRuc": "RUC",
@@ -114,7 +107,7 @@
       "h1a": "Hacemos", "h1b": "el software", "h1c": "que tu negocio necesita para crecer.",
       "lead": "Páginas web, tiendas online, apps móviles y automatización con inteligencia artificial. Te acompañamos desde la idea hasta el día en que tus clientes ya lo están usando.",
       "cta1": "Conversemos de tu proyecto", "cta2": "Ver lo que hacemos",
-      "m1": "Años acompañando negocios", "m2": "Sectores que atendemos", "m3": "Tipos de soluciones", "m4": "Soporte continuo"
+      "m1": "Años acompañando negocios", "m2n": "8", "m2": "Sectores que atendemos", "m3": "Tipos de soluciones", "m4": "Soporte continuo"
     },
     "trust": { "label": "// Stack & cloud" },
     "trustBiz": {
@@ -192,26 +185,19 @@
       "c5p": "Sitio bilingüe (IT/EN) para talleres de cocina y servicio de personal chef en Italia: agenda de eventos y reservas por WhatsApp.",
       "c6p": "Nuestra plataforma para tiendas online en Perú: rastreo de envíos de Shalom y Olva y facturación electrónica, con una sola cuenta y pagos con Yape o Plin."
     },
-    "testi": {
-      "eyebrow": "04 · Testimonios", "title": "Lo que dicen los negocios que confiaron en nosotros.",
-      "desc": "Relaciones de largo plazo con dueños, gerentes y emprendedores. Pocos clientes, mucho compromiso.",
-      "q1": "Entendieron mi negocio desde el primer día. Entregaron en tres meses lo que llevaba un año detenido.",
-      "q2": "Ahora todo funciona solo. Dejamos de apagar incendios y empezamos a crecer.",
-      "q3": "Pasamos de una idea a una app real en producción, con datos que entiendo y puedo presentar a mi directorio."
-    },
     "price": {
-      "eyebrow": "05 · Precios", "title": "Tres maneras de trabajar juntos.",
+      "eyebrow": "06 · Precios", "title": "Tres maneras de trabajar juntos.",
       "desc": "Por proyecto cerrado, con un equipo dedicado o mantenimiento mensual. Sin costos escondidos y todo conversado antes de empezar.",
       "from": "desde", "month": "/ mes", "custom": "A medida", "badge": "MÁS ELEGIDO",
       "p1h": "Inicio", "p1t": "Proyecto cerrado", "p1d": "Tu primera página web o app, lista para usar y crecer con tu negocio.",
       "p1f1": "1 web o app móvil", "p1f2": "Diseño + desarrollo + publicación", "p1f3": "Hosting en la nube incluido", "p1f4": "Entrega en 4–8 semanas", "p1c": "Pedir propuesta",
-      "p2h": "Crecimiento", "p2t": "Equipo a tu medida", "p2d": "Un equipo trabajando contigo todos los meses para construir y mejorar tu plataforma.",
-      "p2f1": "Equipo de 3–5 personas", "p2f2": "Reuniones y avances cada semana", "p2f3": "Web + app + IA si lo necesitas", "p2f4": "Compromiso mínimo 3 meses", "p2c": "Reservar equipo",
+      "p2h": "Crecimiento", "p2t": "Equipo a tu medida", "p2d": "Trabajo contigo todos los meses para construir y mejorar tu plataforma, con el equipo que tu proyecto necesita.",
+      "p2f1": "Dirijo tu proyecto y sumo especialistas de mi red de confianza cuando el alcance lo pide", "p2f2": "Reuniones y avances cada semana", "p2f3": "Web + app + IA si lo necesitas", "p2f4": "Compromiso mínimo 3 meses", "p2c": "Reservar cupo",
       "p3h": "Empresarial", "p3t": "Soporte continuo", "p3d": "Mantenimiento y mejoras continuas para tu plataforma, con soporte cuando lo necesites.",
       "p3f1": "Soporte priorizado", "p3f2": "Atención cuando lo necesites", "p3f3": "Mejoras y nuevas funciones", "p3f4": "Reportes mensuales claros", "p3c": "Hablar con nosotros"
     },
     "ct": {
-      "eyebrow": "06 · Contacto", "title": "Cuéntanos sobre tu negocio.",
+      "eyebrow": "08 · Contacto", "title": "Cuéntanos sobre tu negocio.",
       "desc": "Te respondemos en menos de 24 horas hábiles con una primera evaluación honesta de qué necesitas, cuánto demora y cuánto cuesta.",
       "info": "// Hablemos", "h": "Conversemos, sin intermediarios.", "p": "Escríbenos, llámanos o agenda una reunión. Trabajamos remoto desde Lima — Perú.",
       "lblPhone": "Teléfono · WhatsApp", "lblMail": "Correo", "lblRuc": "RUC",

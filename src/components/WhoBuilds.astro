@@ -1,0 +1,124 @@
+---
+/**
+ * MAT-113 · "05 · Quién programa tu proyecto" / "05 · Who builds your project"
+ * Goes right before Pricing. Anchors: #quien-programa (ES) / #who-builds (EN).
+ * Self-contained: language comes from the URL (/en/... = English).
+ *
+ * PHOTO: until there is a portrait, an "MC" initials tile is shown.
+ * When the photo exists:
+ *   1. Save it as public/img/mathyu-cardozo.webp (square, at least 600x600).
+ *   2. Set PHOTO_SRC below to '/img/mathyu-cardozo.webp'.
+ */
+const PHOTO_SRC: string = ''; // e.g. '/img/mathyu-cardozo.webp'
+
+const lang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
+
+const WA_HREF = 'https://wa.me/51994283802?text=DIRECTO';
+
+const copy = {
+  es: {
+    id: 'quien-programa',
+    eyebrow: '05 · Quién programa',
+    title: 'Quién programa tu proyecto',
+    body:
+      "Soy Mathyu Cardozo, fundador de Mathyu's Solutions y desarrollador senior con más de 6 años de experiencia en banca, telecomunicaciones, inteligencia artificial en producción y empresas de Estados Unidos. Ahí aprendí a construir sistemas que no pueden caerse: pagos, datos sensibles y servicios que funcionan todo el día. Ese mismo estándar es el que aplico en tu tienda online, tu app o tu chatbot. Conmigo no hay intermediarios: hablas directo con quien programa tu proyecto.",
+    bullets: [
+      ['Hablas directo conmigo', ', de la propuesta al soporte, con avances cada semana.'],
+      ['Estándar de banca y telecom:', ' pagos con Culqi, Niubiz, Izipay y Yape/Plin, respaldos y monitoreo.'],
+      ['IA en producción, no demos:', ' chatbots de WhatsApp y web que responden con la información de tu negocio.'],
+    ],
+    cta: 'Escríbeme por WhatsApp',
+    micro: 'Respondo personalmente en menos de 24 horas hábiles.',
+    alt: "Mathyu Cardozo, desarrollador senior y fundador de Mathyu's Solutions",
+  },
+  en: {
+    id: 'who-builds',
+    eyebrow: '05 · Who builds it',
+    title: 'Who builds your project',
+    body:
+      "I'm Mathyu Cardozo, founder of Mathyu's Solutions and a senior software engineer with 6+ years of experience in banking, telecom, production AI and US companies. That's where I learned to build systems that can't go down: payments, sensitive data and services that run around the clock. I bring that same standard to your online store, your app or your chatbot. No middlemen: you talk directly to the person who writes your code.",
+    bullets: [
+      ['You talk to me directly', ', from proposal to support, with progress every week.'],
+      ['Banking and telecom standards:', ' reliable payments, backups and monitoring.'],
+      ['Production AI, not demos:', " WhatsApp and web chatbots that answer with your business's own information."],
+    ],
+    cta: 'Message me on WhatsApp',
+    micro: 'I reply personally within 24 business hours.',
+    alt: "Mathyu Cardozo, senior software engineer and founder of Mathyu's Solutions",
+  },
+}[lang];
+---
+<section class="block" id={copy.id} aria-labelledby="who-builds-title">
+  <div class="wrap wb">
+    <div class="wb-photo reveal">
+      {PHOTO_SRC ? (
+        <img src={PHOTO_SRC} alt={copy.alt} width="600" height="600" loading="lazy" decoding="async" />
+      ) : (
+        <div class="wb-initials" role="img" aria-label={copy.alt}><span>MC</span></div>
+      )}
+    </div>
+    <div class="wb-text reveal">
+      <span class="eyebrow mono"><span>{copy.eyebrow}</span></span>
+      <h2 id="who-builds-title">{copy.title}</h2>
+      <p class="wb-body">{copy.body}</p>
+      <ul class="wb-list">
+        {copy.bullets.map(([strong, rest]) => (
+          <li><strong>{strong}</strong>{rest}</li>
+        ))}
+      </ul>
+      <a class="btn" href={WA_HREF} target="_blank" rel="noopener" data-cta="who-builds-whatsapp">
+        <span>{copy.cta}</span> <span class="arr" aria-hidden="true">→</span>
+      </a>
+      <p class="wb-micro"><em>{copy.micro}</em></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wb {
+    display: grid;
+    grid-template-columns: minmax(220px, 360px) 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .wb-photo img,
+  .wb-initials {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+  }
+  .wb-photo img { height: auto; object-fit: cover; }
+  .wb-initials {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(120% 120% at 0% 0%, color-mix(in oklch, var(--accent), transparent 78%), transparent 60%),
+      var(--bg-card);
+  }
+  .wb-initials span {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 9vw, 120px);
+    letter-spacing: -0.04em;
+    color: var(--accent);
+  }
+  .wb-text h2 {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 80, "wght" 600;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: 14px 0 18px;
+  }
+  .wb-body { color: var(--fg-dim); font-size: 17px; line-height: 1.6; max-width: 64ch; margin: 0 0 20px; }
+  .wb-list { margin: 0 0 28px; padding: 0; list-style: none; display: grid; gap: 12px; max-width: 64ch; }
+  .wb-list li { position: relative; padding-left: 22px; color: var(--fg-dim); line-height: 1.5; }
+  .wb-list li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 10px; height: 2px; background: var(--accent); }
+  .wb-list strong { color: var(--fg); }
+  .wb-micro { margin: 12px 0 0; font-size: 14px; color: var(--fg-muted); }
+  @media (max-width: 760px) {
+    .wb { grid-template-columns: 1fr; gap: 28px; }
+    .wb-photo { max-width: 240px; }
+  }
+</style>
