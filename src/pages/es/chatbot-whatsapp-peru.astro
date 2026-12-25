@@ -1,0 +1,458 @@
+---
+/**
+ * Landing: /es/chatbot-whatsapp-peru/  (MAT-23)
+ * Keywords: "chatbot WhatsApp para empresas Perú", "chatbot con IA Perú", "automatizar WhatsApp negocio".
+ * ONE call to action, repeated 3 times (hero, price, closing):
+ *   - Cal.com booking if CAL_URL is set (MAT-5), otherwise WhatsApp with a prefilled message.
+ *   - Both carry utm_source=web & utm_campaign=lp-chatbot (wa.me ignores URL params,
+ *     so the message also carries the tag "[ref: web-lp-chatbot-<place>]").
+ * Price: project offer of 24/12/2026 (Chatbot IA S/7,500 + S/450/month, without IGV).
+ * No testimonials, figures or logos. No client is named (none of the approved ones is a chatbot case).
+ * No Meta per-conversation prices on purpose (they change and are not ours).
+ * Self-contained: only depends on BaseLayout, Nav, Footer, ContactModal and SiteBehavior.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/chatbot-whatsapp-peru/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── CTA ────────────────────────────────────────────────────────────────────
+// If src/data/cta.ts (MAT-5) already exists, replace this line with:
+//   import { CAL_URL } from '../../data/cta';
+const CAL_URL = ''; // e.g. https://cal.com/<usuario>/20min
+const WHATSAPP = '51994283802';
+const UTM = { utm_source: 'web', utm_medium: 'cta', utm_campaign: 'lp-chatbot', utm_content: 'es' };
+
+function ctaHref(place: 'hero' | 'precio' | 'cierre'): string {
+  if (CAL_URL) {
+    const u = new URL(CAL_URL);
+    for (const [k, v] of Object.entries(UTM)) u.searchParams.set(k, v);
+    u.searchParams.set('utm_term', place);
+    return u.toString();
+  }
+  const text =
+    'Hola Mathyu, vengo de la web. Quiero un chatbot con IA para el WhatsApp de mi negocio. ' +
+    `[ref: web-lp-chatbot-${place}]`;
+  // wa.me ignores utm_*; they are kept so outbound-click tracking (GA4) sees the campaign.
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}&utm_source=web&utm_campaign=lp-chatbot`;
+}
+const ctaLabel = CAL_URL ? 'Agenda una llamada gratis de 20 min' : 'Cotiza tu chatbot por WhatsApp';
+const ctaNote = 'Sin compromiso. Hablas directo con Mathyu, la persona que construye tu chatbot.';
+const ctaAttrs = CAL_URL ? {} : { target: '_blank', rel: 'noopener' };
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = "Chatbot con IA para WhatsApp en Perú | Mathyu's Solutions";
+const description =
+  'Chatbot de WhatsApp con IA para empresas en Perú: responde con tu catálogo y precios, califica, agenda y pasa a una persona. S/7,500 + S/450/mes sin IGV.';
+
+// ── Content ────────────────────────────────────────────────────────────────
+const problems = [
+  {
+    h: 'La misma pregunta, cincuenta veces al día',
+    p: '«¿Cuánto cuesta?», «¿tienen stock?», «¿hacen envíos a provincia?». Tu equipo pasa horas copiando y pegando respuestas en vez de cerrar ventas.',
+  },
+  {
+    h: 'Las consultas de la noche se enfrían',
+    p: 'El cliente escribe a las 11 p. m. o un domingo y recibe respuesta al día siguiente, cuando ya compró en otro lado.',
+  },
+  {
+    h: 'No sabes qué chats valen la pena',
+    p: 'Curiosos y compradores listos llegan mezclados. Sin calificar, atiendes a todos igual y los mejores clientes esperan en la cola.',
+  },
+];
+
+const features = [
+  {
+    h: 'Responde con tu catálogo y tus precios',
+    p: 'Usa tu información real (productos, precios, stock, horarios, envíos y políticas), no respuestas genéricas. Si cambias un precio, el bot lo sabe al instante.',
+  },
+  {
+    h: 'Califica a cada interesado',
+    p: 'Pregunta qué necesita, para cuándo y su presupuesto, y te deja un resumen. Tú atiendes primero a quien está listo para comprar.',
+  },
+  {
+    h: 'Agenda citas y toma pedidos',
+    p: 'Reserva citas en tu calendario, registra pedidos y envía recordatorios, sin que nadie de tu equipo tenga que intervenir.',
+  },
+  {
+    h: 'Pasa la conversación a una persona',
+    p: 'Cuando la consulta se sale del guion o el cliente lo pide, deriva a tu equipo con el historial completo. Nunca inventa una respuesta.',
+  },
+];
+
+const integrations = [
+  {
+    name: 'WhatsApp Business API',
+    p: 'La vía oficial de Meta para automatizar WhatsApp. Te ayudamos con la verificación de tu empresa, el número y las plantillas de mensajes.',
+  },
+  {
+    name: 'Tu página web',
+    p: 'El mismo asistente, con la misma información, también en un chat dentro de tu web.',
+  },
+  {
+    name: 'Google Sheets',
+    p: 'Cada pedido, cita o interesado calificado queda registrado en una hoja que tu equipo ya sabe usar.',
+  },
+  {
+    name: 'Tu CRM o sistema',
+    p: 'Si ya usas un CRM, un sistema de pedidos o un calendario, conectamos el bot para que registre todo ahí.',
+  },
+];
+
+const monthly = [
+  'Servidor y funcionamiento del bot las 24 horas.',
+  'Monitoreo y corrección de errores.',
+  'Actualización de la información del bot: precios, productos y preguntas nuevas.',
+  'Ajustes de respuestas a partir de lo que el bot no supo contestar.',
+  'Soporte por WhatsApp con Mathyu.',
+];
+
+const steps = [
+  { n: '01', h: 'Llamada y propuesta', p: 'Conversamos 20 minutos sobre tus consultas más repetidas y tus sistemas. Te envío alcance, plazo y precio por escrito.' },
+  { n: '02', h: 'Alta en Meta y base de conocimiento', p: 'Verificación de tu empresa en Meta y alta del número. Reunimos tu catálogo, precios, políticas y tus chats reales.' },
+  { n: '03', h: 'Reglas e integraciones', p: 'Qué responde, qué deriva y con qué tono. Conexión con Google Sheets, tu calendario o tu CRM.' },
+  { n: '04', h: 'Pruebas y lanzamiento', p: 'Pruebas con conversaciones reales, ajustes y capacitación para que tu equipo tome el control cuando haga falta.' },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '¿Cuánto cuesta un chatbot de WhatsApp con IA para mi empresa?',
+    a: 'La implementación cuesta S/7,500 sin IGV e incluye el alta en WhatsApp Business API, la base de conocimiento con tu información, las reglas de derivación, una integración (Google Sheets, calendario o CRM) y el chat en tu web. Después, la mensualidad es de S/450 sin IGV. La implementación se paga 50% al firmar y 50% al lanzar.',
+  },
+  {
+    q: '¿Qué cubre la mensualidad de S/450?',
+    a: 'El servidor y el funcionamiento del bot las 24 horas, el monitoreo, la actualización de precios, productos y preguntas, los ajustes de respuestas y el soporte con Mathyu. No incluye los cargos que Meta cobra por conversación, que se pagan directamente a Meta.',
+  },
+  {
+    q: '¿Meta cobra por usar WhatsApp Business API?',
+    a: 'Sí. Meta cobra por conversación y el precio depende del tipo de mensaje (servicio, marketing o utilidad) y del país. Sus tarifas cambian, por eso no las publicamos aquí: en la llamada revisamos tu volumen de chats y te damos un estimado. Ese cargo se paga con tu tarjeta en tu cuenta de Meta; nosotros no le agregamos comisión.',
+  },
+  {
+    q: '¿Puedo usar mi número de WhatsApp actual?',
+    a: 'Sí, pero ese número deja de funcionar en la app de WhatsApp Business del celular y la atención pasa a una bandeja web. Por eso muchas empresas prefieren un número nuevo para el canal automatizado y mantienen el suyo como está. Lo decidimos juntos antes de empezar.',
+  },
+  {
+    q: '¿En cuánto tiempo estará listo mi chatbot?',
+    a: 'Un chatbot suele estar listo en 4 a 6 semanas, incluida la verificación de Meta, que puede tardar de 3 a 10 días y no depende de nosotros. El plazo exacto depende de las integraciones que necesites.',
+  },
+  {
+    q: '¿Qué pasa con la privacidad de los datos de mis clientes?',
+    a: 'Tratamos los datos según la Ley 29733 de Protección de Datos Personales del Perú: el bot solo pide lo necesario, los datos se guardan en servicios con acceso restringido y la información es tuya. Te ayudamos a agregar el aviso de privacidad en la conversación y en tu web. Si tu base de datos debe inscribirse ante la Autoridad Nacional de Protección de Datos Personales, te lo indicamos.',
+  },
+  {
+    q: '¿El bot va a inventar respuestas?',
+    a: 'Está configurado para responder solo con tu información y dentro de los límites que definas. Si no sabe algo, lo dice y pasa la conversación a una persona. Además, registramos lo que no supo contestar para mejorarlo cada mes.',
+  },
+  {
+    q: '¿Puedo poner un chatbot en mi WhatsApp normal, sin la API?',
+    a: 'No de forma confiable ni permitida. Las herramientas que automatizan la app común de WhatsApp incumplen sus condiciones y pueden hacer que bloqueen tu número. Por eso trabajamos solo con la API oficial de Meta.',
+  },
+];
+
+// ── Structured data (Service + FAQPage + BreadcrumbList) ───────────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: 'Chatbot con IA para WhatsApp para empresas en Perú',
+      description,
+      serviceType: 'Chatbot con inteligencia artificial para WhatsApp',
+      url: pageUrl,
+      provider: { '@id': `${ORIGIN}/#organization` },
+      areaServed: { '@type': 'Country', name: 'Perú' },
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: pageUrl,
+        servicePhone: '+51994283802',
+        availableLanguage: ['es'],
+      },
+      offers: [
+        {
+          '@type': 'Offer',
+          name: 'Implementación del chatbot con IA',
+          price: '7500',
+          priceCurrency: 'PEN',
+          priceSpecification: { '@type': 'PriceSpecification', price: 7500, priceCurrency: 'PEN', valueAddedTaxIncluded: false },
+          availability: 'https://schema.org/InStock',
+          url: pageUrl,
+        },
+        {
+          '@type': 'Offer',
+          name: 'Mensualidad del chatbot con IA',
+          price: '450',
+          priceCurrency: 'PEN',
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: 450,
+            priceCurrency: 'PEN',
+            valueAddedTaxIncluded: false,
+            unitCode: 'MON',
+            referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+          },
+          availability: 'https://schema.org/InStock',
+          url: pageUrl,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Software con IA', item: `${ORIGIN}/es/software-con-ia/` },
+        { '@type': 'ListItem', position: 3, name: 'Chatbot de WhatsApp en Perú', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="lp-bot">
+    <!-- HERO -->
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="lp-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <a href="/es/software-con-ia/">Software con IA</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Chatbot de WhatsApp en Perú</span>
+        </nav>
+        <span class="eyebrow mono">Automatización con IA · Lima, Perú</span>
+        <h1 class="lp-h1">Chatbot con IA para WhatsApp para empresas en Perú</h1>
+        <p class="lead">
+          Un asistente que atiende tu WhatsApp las 24 horas: responde con tu catálogo y tus precios, califica a cada
+          interesado, agenda citas y pasa la conversación a tu equipo cuando hace falta. Con la API oficial de Meta y hecho
+          por un desarrollador senior.
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href={ctaHref('hero')} {...ctaAttrs} data-cta="lp-chatbot-hero">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="lp-note">{ctaNote}</p>
+        <ul class="lp-pills" aria-label="Canales e integraciones">
+          <li>WhatsApp Business API</li><li>Chat web</li><li>Google Sheets</li><li>CRM</li><li>Calendario</li><li>IA con tu información</li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- PROBLEMA -->
+    <section class="block" aria-labelledby="lp-problema">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">El problema</span>
+            <h2 id="lp-problema">En Perú se vende por WhatsApp, y el chat no da abasto.</h2>
+          </div>
+        </div>
+        <div class="lp-grid3">
+          {problems.map((x) => (
+            <article class="lp-card">
+              <h3>{x.h}</h3>
+              <p>{x.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUCIÓN: QUÉ HACE EL BOT -->
+    <section class="block" aria-labelledby="lp-solucion">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">La solución</span>
+            <h2 id="lp-solucion">Automatiza el WhatsApp de tu negocio sin perder el trato humano.</h2>
+          </div>
+          <p class="desc">
+            El bot resuelve lo repetitivo y tu equipo se queda con las conversaciones que cierran ventas. Siempre se
+            presenta como asistente y ofrece hablar con una persona.
+          </p>
+        </div>
+        <div class="lp-grid4">
+          {features.map((f) => (
+            <article class="lp-card">
+              <h3>{f.h}</h3>
+              <p>{f.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO SE CONECTA -->
+    <section class="block" aria-labelledby="lp-conecta">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Cómo se conecta</span>
+            <h2 id="lp-conecta">WhatsApp oficial, tu web y las herramientas que ya usas.</h2>
+          </div>
+          <p class="desc">
+            ¿Quieres entender la API de WhatsApp antes de decidir? Lee nuestra guía
+            <a href="/es/blog/chatbot-whatsapp-para-empresas-peru/">chatbot de WhatsApp para empresas en Perú</a>.
+          </p>
+        </div>
+        <div class="lp-grid4">
+          {integrations.map((g) => (
+            <article class="lp-card">
+              <h3>{g.name}</h3>
+              <p>{g.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIÉN LO HACE -->
+    <section class="block" aria-labelledby="lp-quien">
+      <div class="wrap">
+        <div class="lp-who">
+          <span class="eyebrow mono">Quién lo construye</span>
+          <h2 id="lp-quien">Un desarrollador senior, no una plantilla.</h2>
+          <p>
+            Mathyu Cardozo, fundador de Mathyu's Solutions, diseña y programa cada chatbot. Hablas con la misma persona en la
+            llamada, durante la implementación y en el soporte mensual. Conoce otros <a href="/es/casos/">proyectos que hemos construido</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRECIO Y PLAZOS -->
+    <section class="block" id="precio" aria-labelledby="lp-precio">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Precio y plazos</span>
+            <h2 id="lp-precio">Precio claro: implementación y una mensualidad fija.</h2>
+          </div>
+          <p class="desc">Sin comisión por venta ni por conversación. 50% al firmar y 50% al lanzar.</p>
+        </div>
+        <div class="lp-price">
+          <div class="plan featured" data-badge="CHATBOT IA">
+            <h3>Chatbot con IA</h3>
+            <span class="tag">WhatsApp + web, con tu información</span>
+            <div class="price">S/7,500 <small>sin IGV</small></div>
+            <p class="pdesc">Implementación en 4 a 6 semanas. Luego <strong>S/450 al mes</strong> sin IGV.</p>
+            <p class="lp-small lp-mlabel">La mensualidad cubre:</p>
+            <ul>
+              {monthly.map((m) => <li>{m}</li>)}
+            </ul>
+            <p class="lp-small">Los cargos de Meta por conversación se pagan directamente a Meta, sin comisión nuestra.</p>
+            <div class="cta">
+              <a class="btn" href={ctaHref('precio')} {...ctaAttrs} data-cta="lp-chatbot-precio">
+                <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+          <ol class="lp-steps">
+            {steps.map((s) => (
+              <li>
+                <span class="mono">{s.n}</span>
+                <div><h3>{s.h}</h3><p>{s.p}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="block" id="faq" aria-labelledby="lp-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">FAQ</span>
+            <h2 id="lp-faq">Preguntas frecuentes sobre chatbots de WhatsApp en Perú</h2>
+          </div>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="block" aria-labelledby="lp-cierre">
+      <div class="wrap">
+        <div class="lp-close">
+          <h2 id="lp-cierre">¿Listo para que tu WhatsApp responda solo, incluso de noche?</h2>
+          <p>Cuéntame qué te preguntan más tus clientes. En 20 minutos te digo qué puede automatizar el bot y cuánto cuesta.</p>
+          <a class="btn" href={ctaHref('cierre')} {...ctaAttrs} data-cta="lp-chatbot-cierre">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+          <p class="lp-note">{ctaNote}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<style>
+  .lp-crumbs { font-size: 12px; color: var(--fg-muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .lp-crumbs a { color: var(--fg-dim); text-decoration: none; }
+  .lp-crumbs a:hover { color: var(--accent); }
+  .lp-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 20ch; }
+  .lp-note { margin: 14px 0 0; font-size: 13px; color: var(--fg-muted); }
+  .lp-pills { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .lp-pills li { font-family: var(--font-mono); font-size: 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--fg-dim); }
+  .lp-grid3, .lp-grid4 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .lp-grid4 { grid-template-columns: repeat(4, 1fr); }
+  .lp-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .lp-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .lp-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .lp-bot .desc a, .lp-who a { color: var(--accent); }
+  .lp-who { background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--r); padding: 40px; }
+  .lp-who h2 { margin: 10px 0 14px; }
+  .lp-who p { color: var(--fg-dim); max-width: 70ch; line-height: 1.6; margin: 0; }
+  .lp-small { font-size: 13px; color: var(--fg-muted); }
+  .lp-mlabel { margin: 14px 0 6px; }
+  .lp-price { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 40px; align-items: start; }
+  .lp-price .cta .btn { width: 100%; justify-content: center; }
+  .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+  .lp-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .lp-steps .mono { color: var(--accent); font-size: 14px; padding-top: 3px; }
+  .lp-steps h3 { margin: 0 0 6px; font-size: 18px; }
+  .lp-steps p { margin: 0; color: var(--fg-dim); line-height: 1.6; }
+  .lp-close { text-align: center; border: 1px solid var(--line); border-radius: var(--r); padding: 56px 28px; background: var(--bg-card); }
+  .lp-close h2 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px); margin: 0 0 14px; }
+  .lp-close p { color: var(--fg-dim); max-width: 56ch; margin: 0 auto 24px; }
+  .lp-close .lp-note { margin-top: 14px; }
+  @media (max-width: 1020px) {
+    .lp-grid4 { grid-template-columns: repeat(2, 1fr); }
+    .lp-price { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .lp-grid3, .lp-grid4 { grid-template-columns: 1fr; }
+    .lp-who { padding: 28px; }
+    .hero-cta .btn, .lp-close .btn { width: 100%; justify-content: center; }
+  }
+</style>

@@ -1,0 +1,450 @@
+---
+/**
+ * Landing: /es/tienda-online-peru/  (MAT-15)
+ * Keyword: "tienda online Perú" + Culqi / Niubiz / Izipay / Yape.
+ * ONE call to action, repeated 3 times (hero, price, closing):
+ *   - Cal.com booking if CAL_URL is set (MAT-5), otherwise WhatsApp with a prefilled message.
+ *   - Both carry utm_source=web & utm_campaign=lp-tienda (WhatsApp ignores URL params,
+ *     so the message also carries the tag "[ref: web-lp-tienda]").
+ * Prices: project offer of 24/12/2026 (Tienda Pro S/9,500 · Plus S/13,900, without IGV).
+ * No testimonials, figures or logos. The only client named is Twenty (approved by Mathyu).
+ * Self-contained: only depends on BaseLayout, Nav, Footer, ContactModal and SiteBehavior.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/tienda-online-peru/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── CTA ────────────────────────────────────────────────────────────────────
+// If src/data/cta.ts (MAT-5) already exists, replace this line with:
+//   import { CAL_URL } from '../../data/cta';
+const CAL_URL = ''; // e.g. https://cal.com/<usuario>/20min
+const WHATSAPP = '51994283802';
+const UTM = { utm_source: 'web', utm_medium: 'cta', utm_campaign: 'lp-tienda', utm_content: 'es' };
+
+function ctaHref(place: 'hero' | 'precio' | 'cierre'): string {
+  if (CAL_URL) {
+    const u = new URL(CAL_URL);
+    for (const [k, v] of Object.entries(UTM)) u.searchParams.set(k, v);
+    u.searchParams.set('utm_term', place);
+    return u.toString();
+  }
+  const text =
+    'Hola Mathyu, vengo de la web. Quiero una tienda online con pagos peruanos (Yape/Plin/tarjeta). ' +
+    `[ref: web-lp-tienda-${place}]`;
+  // wa.me ignores utm_*; they are kept so outbound-click tracking (GA4) sees the campaign.
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}&utm_source=web&utm_campaign=lp-tienda`;
+}
+const ctaLabel = CAL_URL ? 'Agenda una llamada gratis de 20 min' : 'Cotiza tu tienda por WhatsApp';
+const ctaNote = 'Sin compromiso. Hablas directo con Mathyu, la persona que programa tu tienda.';
+const ctaAttrs = CAL_URL ? {} : { target: '_blank', rel: 'noopener' };
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = "Tienda online en Perú con Yape, Culqi e Izipay | Mathyu's Solutions";
+const description =
+  'Tu tienda online en Perú lista para cobrar con Yape, Plin y tarjeta (Culqi, Niubiz o Izipay), con envíos Shalom y Olva y boletas SUNAT. Desde S/9,500.';
+
+// ── Content ────────────────────────────────────────────────────────────────
+const problems = [
+  {
+    h: 'Vendes por WhatsApp y se te escapan pedidos',
+    p: 'Respondes precios uno por uno, confirmas pagos mirando capturas de Yape y anotas envíos a mano. Cuando te escriben muchas personas a la vez, algunas se quedan sin respuesta.',
+  },
+  {
+    h: 'Las plataformas extranjeras no hablan peruano',
+    p: 'Muchas plantillas cobran en dólares, no aceptan Yape ni Plin sin parches y no saben qué es una boleta electrónica o una agencia de Shalom.',
+  },
+  {
+    h: 'Una web lenta no aparece en Google',
+    p: 'Si tu tienda tarda en cargar en el celular, el cliente se va y Google la muestra menos. Pagas por una web que nadie encuentra.',
+  },
+];
+
+const solution = [
+  'Catálogo con categorías, filtros, tallas, colores y stock.',
+  'Carrito y checkout pensados para el celular, sin crear cuenta obligatoria.',
+  'Pagos con tarjeta, Yape y Plin a través de tu pasarela.',
+  'Envíos a Lima y provincias con Shalom y Olva, con seguimiento.',
+  'Boletas y facturas electrónicas ante la SUNAT.',
+  'Libro de reclamaciones virtual y políticas de envío, cambios y privacidad.',
+  'Panel para que tú mismo cambies precios, productos y pedidos.',
+  'SEO técnico: carga rápida, metadatos, sitemap y datos estructurados.',
+];
+
+const gateways = [
+  {
+    name: 'Culqi',
+    p: 'Tarjetas de crédito y débito, y Yape según lo que tengas habilitado. Afiliación en línea, buena opción para empezar rápido.',
+  },
+  {
+    name: 'Niubiz',
+    p: 'La red de Visa en Perú. Tarjetas y pago con QR. Conviene si ya tienes POS de Niubiz en tu tienda física.',
+  },
+  {
+    name: 'Izipay',
+    p: 'Tarjetas y billeteras como Yape y Plin. Útil si ya usas su POS o quieres un solo proveedor para tienda física y online.',
+  },
+  {
+    name: 'Yape y Plin',
+    p: 'Los medios que más usa el cliente peruano. Los conectamos a través de tu pasarela para que el pago se confirme solo, sin revisar capturas.',
+  },
+];
+
+const steps = [
+  { n: '01', h: 'Llamada y propuesta', p: 'Conversamos 20 minutos sobre tu catálogo, tus pagos y tus envíos. Te envío alcance, plazo y precio por escrito.' },
+  { n: '02', h: 'Diseño', p: 'Diseño de la tienda con tu marca, pensado primero para el celular. Lo apruebas antes de programar.' },
+  { n: '03', h: 'Desarrollo e integraciones', p: 'Programación, pasarela de pago, envíos y facturación. Ves avances cada semana.' },
+  { n: '04', h: 'Lanzamiento', p: 'Pruebas de compra reales, publicación y capacitación para que manejes tu panel.' },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '¿Cuánto cuesta crear una tienda online en Perú?',
+    a: 'La Tienda Pro cuesta S/9,500 sin IGV e incluye diseño, desarrollo, pasarela de pago con tarjeta, Yape y Plin, envíos con Shalom y Olva, libro de reclamaciones y SEO técnico. Si necesitas más integraciones o funciones a medida, la versión Plus cuesta S/13,900 sin IGV. Se paga 50% al firmar y 50% en la entrega.',
+  },
+  {
+    q: '¿En cuánto tiempo estará lista mi tienda?',
+    a: 'Una tienda online suele estar lista en 4 a 6 semanas, según el tamaño del catálogo y las integraciones. Trabajamos por etapas y ves avances cada semana.',
+  },
+  {
+    q: '¿Qué pasarela de pago me conviene: Culqi, Niubiz o Izipay?',
+    a: 'Depende de tu negocio. Culqi es rápida para empezar en línea; Niubiz conviene si ya tienes su POS; Izipay si quieres un solo proveedor para tienda física y online. En la llamada revisamos tu caso y te recomiendo una. El contrato con la pasarela es tuyo y el dinero llega directo a tu cuenta.',
+  },
+  {
+    q: '¿Mis clientes pueden pagar con Yape y Plin?',
+    a: 'Sí. Conectamos Yape y Plin a través de la pasarela que elijas, para que el pago se confirme automáticamente y el pedido pase a preparación sin revisar capturas de pantalla.',
+  },
+  {
+    q: '¿Cobran comisión por cada venta?',
+    a: 'No. Nosotros cobramos el proyecto a precio cerrado. La comisión por transacción la cobra la pasarela de pago según tu contrato con ella.',
+  },
+  {
+    q: '¿La tienda emite boletas y facturas electrónicas SUNAT?',
+    a: "Sí. Se integra con Mathyu's APIs, nuestro producto propio, para emitir comprobantes electrónicos ante la SUNAT y rastrear envíos de Shalom y Olva desde un solo panel.",
+  },
+  {
+    q: '¿Por qué una tienda a medida y no Shopify?',
+    a: 'Shopify sirve para muchos casos. Una tienda a medida conviene cuando quieres cobrar con Yape y Plin, enviar con Shalom u Olva, emitir boletas SUNAT y no pagar una mensualidad en dólares por cada función extra. En la llamada te digo con honestidad qué opción te conviene.',
+  },
+  {
+    q: '¿Qué pasa después del lanzamiento?',
+    a: 'La tienda y el código son tuyos. Si quieres que nos encarguemos del mantenimiento, el Plan Cuidado incluye monitoreo, respaldos, actualizaciones de seguridad y horas de mejoras desde S/690 al mes sin IGV.',
+  },
+];
+
+// ── Structured data (Service + FAQPage + BreadcrumbList) ───────────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: 'Desarrollo de tiendas online en Perú con Culqi, Niubiz, Izipay y Yape',
+      description,
+      serviceType: 'Desarrollo de ecommerce',
+      url: pageUrl,
+      provider: { '@id': `${ORIGIN}/#organization` },
+      areaServed: { '@type': 'Country', name: 'Perú' },
+      availableChannel: {
+        '@type': 'ServiceChannel',
+        serviceUrl: pageUrl,
+        servicePhone: '+51994283802',
+        availableLanguage: ['es'],
+      },
+      offers: [
+        {
+          '@type': 'Offer',
+          name: 'Tienda Pro',
+          price: '9500',
+          priceCurrency: 'PEN',
+          priceSpecification: { '@type': 'PriceSpecification', price: 9500, priceCurrency: 'PEN', valueAddedTaxIncluded: false },
+          availability: 'https://schema.org/InStock',
+          url: pageUrl,
+        },
+        {
+          '@type': 'Offer',
+          name: 'Tienda Plus',
+          price: '13900',
+          priceCurrency: 'PEN',
+          priceSpecification: { '@type': 'PriceSpecification', price: 13900, priceCurrency: 'PEN', valueAddedTaxIncluded: false },
+          availability: 'https://schema.org/InStock',
+          url: pageUrl,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Desarrollo web', item: `${ORIGIN}/es/desarrollo-web/` },
+        { '@type': 'ListItem', position: 3, name: 'Tienda online en Perú', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="lp-tienda">
+    <!-- HERO -->
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="lp-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <a href="/es/desarrollo-web/">Desarrollo web</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Tienda online en Perú</span>
+        </nav>
+        <span class="eyebrow mono">Tiendas online · Lima, Perú</span>
+        <h1 class="lp-h1">Tienda online en Perú con Culqi, Niubiz, Izipay y Yape</h1>
+        <p class="lead">
+          Creamos tu tienda virtual a medida, lista para cobrar con tarjeta, Yape y Plin, enviar con Shalom y Olva y emitir
+          boletas SUNAT. Rápida en el celular, pensada para aparecer en Google y hecha por un desarrollador senior.
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href={ctaHref('hero')} {...ctaAttrs} data-cta="lp-tienda-hero">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="lp-note">{ctaNote}</p>
+        <ul class="lp-pills" aria-label="Medios de pago e integraciones">
+          <li>Culqi</li><li>Niubiz</li><li>Izipay</li><li>Yape</li><li>Plin</li><li>Shalom</li><li>Olva</li><li>SUNAT</li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- PROBLEMA -->
+    <section class="block" aria-labelledby="lp-problema">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">El problema</span>
+            <h2 id="lp-problema">Vender online en Perú tiene sus propias reglas.</h2>
+          </div>
+        </div>
+        <div class="lp-grid3">
+          {problems.map((x) => (
+            <article class="lp-card">
+              <h3>{x.h}</h3>
+              <p>{x.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLUCIÓN -->
+    <section class="block" aria-labelledby="lp-solucion">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">La solución</span>
+            <h2 id="lp-solucion">Una tienda hecha para el cliente peruano.</h2>
+          </div>
+          <p class="desc">Todo lo que necesitas para vender sin depender del chat, en una tienda que es tuya: el código, el dominio y los datos.</p>
+        </div>
+        <ul class="lp-check">
+          {solution.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- PASARELAS -->
+    <section class="block" aria-labelledby="lp-pasarelas">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Pasarelas de pago</span>
+            <h2 id="lp-pasarelas">Cobra con Culqi, Niubiz, Izipay, Yape y Plin.</h2>
+          </div>
+          <p class="desc">
+            Integramos la pasarela que mejor se adapte a tu negocio. El contrato es tuyo y el dinero llega directo a tu cuenta.
+            ¿No sabes cuál elegir? Lee nuestra <a href="/es/blog/pasarelas-de-pago-en-peru-cual-elegir/">comparación de pasarelas de pago en Perú</a>.
+          </p>
+        </div>
+        <div class="lp-grid4">
+          {gateways.map((g) => (
+            <article class="lp-card">
+              <h3>{g.name}</h3>
+              <p>{g.p}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- MATHYU'S APIS -->
+    <section class="block" aria-labelledby="lp-apis">
+      <div class="wrap">
+        <div class="lp-apis">
+          <div>
+            <span class="eyebrow mono">Envíos y facturación</span>
+            <h2 id="lp-apis">Shalom, Olva y SUNAT conectados con Mathyu's APIs.</h2>
+            <p>
+              Tu tienda se integra con <a href="https://apis.mathyusolutions.com/?utm_source=mathyusolutions&utm_medium=referral&utm_campaign=lp-tienda" rel="noopener">Mathyu's APIs</a>,
+              nuestro producto propio: rastrea los envíos de Shalom y Olva y emite boletas y facturas electrónicas ante la SUNAT
+              desde un solo panel. Menos trabajo manual después de cada venta.
+            </p>
+            <p class="lp-small">Mathyu's APIs es un servicio independiente, no afiliado a Shalom, Olva Courier ni a la SUNAT.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASO -->
+    <section class="block" aria-labelledby="lp-caso">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Caso real</span>
+            <h2 id="lp-caso">Twenty: moda urbana de Gamarra, vendiendo online.</h2>
+          </div>
+          <p class="desc">
+            Construimos el ecommerce a medida de Twenty: catálogo por temporada, pagos con tarjeta vía Culqi, Yape y Plin,
+            envíos a Lima y provincias con Shalom y Olva, y libro de reclamaciones virtual.
+            <a href="/es/casos/twenty/">Ver el caso Twenty →</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRECIO Y PLAZOS -->
+    <section class="block" id="precio" aria-labelledby="lp-precio">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Precio y plazos</span>
+            <h2 id="lp-precio">Precio cerrado, conversado antes de empezar.</h2>
+          </div>
+          <p class="desc">Sin comisión por venta y sin costos escondidos. 50% al firmar y 50% en la entrega.</p>
+        </div>
+        <div class="lp-price">
+          <div class="plan featured" data-badge="MÁS PEDIDO">
+            <h3>Tienda Pro</h3>
+            <span class="tag">Tienda online lista para vender</span>
+            <div class="price">S/9,500 <small>sin IGV</small></div>
+            <p class="pdesc">Lista en 4 a 6 semanas, según tu catálogo y tus integraciones.</p>
+            <ul>
+              <li>Pagos con tarjeta, Yape y Plin (Culqi, Niubiz o Izipay)</li>
+              <li>Envíos con Shalom y Olva</li>
+              <li>Libro de reclamaciones y SEO técnico</li>
+              <li>Panel para gestionar productos y pedidos</li>
+            </ul>
+            <p class="lp-small">¿Necesitas más integraciones o funciones a medida? Tienda Plus: S/13,900 sin IGV.</p>
+            <div class="cta">
+              <a class="btn" href={ctaHref('precio')} {...ctaAttrs} data-cta="lp-tienda-precio">
+                <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+          <ol class="lp-steps">
+            {steps.map((s) => (
+              <li>
+                <span class="mono">{s.n}</span>
+                <div><h3>{s.h}</h3><p>{s.p}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="block" id="faq" aria-labelledby="lp-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">FAQ</span>
+            <h2 id="lp-faq">Preguntas frecuentes sobre tiendas online en Perú</h2>
+          </div>
+        </div>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="block" aria-labelledby="lp-cierre">
+      <div class="wrap">
+        <div class="lp-close">
+          <h2 id="lp-cierre">¿Listo para vender online sin perder pedidos en el chat?</h2>
+          <p>Cuéntame qué vendes y cómo cobras hoy. Te digo en 20 minutos qué tienda necesitas y cuánto cuesta.</p>
+          <a class="btn" href={ctaHref('cierre')} {...ctaAttrs} data-cta="lp-tienda-cierre">
+            <span>{ctaLabel}</span><span class="arr" aria-hidden="true">→</span>
+          </a>
+          <p class="lp-note">{ctaNote}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<style>
+  .lp-crumbs { font-size: 12px; color: var(--fg-muted); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .lp-crumbs a { color: var(--fg-dim); text-decoration: none; }
+  .lp-crumbs a:hover { color: var(--accent); }
+  .lp-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 20ch; }
+  .lp-note { margin: 14px 0 0; font-size: 13px; color: var(--fg-muted); }
+  .lp-pills { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .lp-pills li { font-family: var(--font-mono); font-size: 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); color: var(--fg-dim); }
+  .lp-grid3, .lp-grid4 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .lp-grid4 { grid-template-columns: repeat(4, 1fr); }
+  .lp-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .lp-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .lp-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .lp-check { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px 32px; grid-template-columns: repeat(2, 1fr); }
+  .lp-check li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; }
+  .lp-check li::before { content: '✓'; color: var(--accent); font-family: var(--font-mono); }
+  .lp-tienda .desc a, .lp-apis a { color: var(--accent); }
+  .lp-apis { background: var(--bg-card); border: 1px solid var(--accent); border-radius: var(--r); padding: 40px; }
+  .lp-apis h2 { margin: 10px 0 14px; }
+  .lp-apis p { color: var(--fg-dim); max-width: 70ch; line-height: 1.6; }
+  .lp-small { font-size: 13px; color: var(--fg-muted); }
+  .lp-price { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 40px; align-items: start; }
+  .lp-price .cta .btn { width: 100%; justify-content: center; }
+  .lp-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+  .lp-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+  .lp-steps .mono { color: var(--accent); font-size: 14px; padding-top: 3px; }
+  .lp-steps h3 { margin: 0 0 6px; font-size: 18px; }
+  .lp-steps p { margin: 0; color: var(--fg-dim); line-height: 1.6; }
+  .lp-close { text-align: center; border: 1px solid var(--line); border-radius: var(--r); padding: 56px 28px; background: var(--bg-card); }
+  .lp-close h2 { font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px); margin: 0 0 14px; }
+  .lp-close p { color: var(--fg-dim); max-width: 56ch; margin: 0 auto 24px; }
+  .lp-close .lp-note { margin-top: 14px; }
+  @media (max-width: 1020px) {
+    .lp-grid4 { grid-template-columns: repeat(2, 1fr); }
+    .lp-price { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .lp-grid3, .lp-grid4, .lp-check { grid-template-columns: 1fr; }
+    .lp-apis { padding: 28px; }
+    .hero-cta .btn, .lp-close .btn { width: 100%; justify-content: center; }
+  }
+</style>

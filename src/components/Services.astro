@@ -12,6 +12,14 @@ const { lang } = Astro.props;
 const tt = translator(lang, 'biz');
 const tb = translator(lang, 'biz');
 const moreLabel = lang === 'es' ? 'Ver más →' : 'Learn more →';
+// ES-only landings per panel (MAT-15, MAT-37, MAT-23, MAT-43). No data-i18n on purpose: the
+// Negocio/Técnico toggle rewrites data-i18n texts and would wipe these links.
+const landingLinks: Record<string, { href: string; label: string }> = {
+  web: { href: '/es/tienda-online-peru/', label: 'Tienda online con Yape y Culqi' },
+  mobile: { href: '/es/desarrollo-mvp-peru/', label: 'MVP para startups' },
+  ai: { href: '/es/chatbot-whatsapp-peru/', label: 'Chatbot de WhatsApp con IA' },
+  devops: { href: '/es/mantenimiento-web-lima/', label: 'Mantenimiento web mensual' },
+};
 
 const services = [
   {
@@ -84,6 +92,9 @@ const services = [
                   ))}
                 </ul>
                 <a class="ghost-btn" href={servicePageHref(s.id as PanelId, lang)}>{moreLabel}</a>
+                {lang === 'es' && landingLinks[s.id] && (
+                  <a class="ghost-btn" href={landingLinks[s.id].href}>{landingLinks[s.id].label} →</a>
+                )}
               </div>
               <div>
                 <div class="svc-stack">

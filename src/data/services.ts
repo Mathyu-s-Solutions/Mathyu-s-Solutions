@@ -108,7 +108,7 @@ export const SERVICES: ServicePageData[] = [
       faqs: [
         {
           q: '¿Cuánto cuesta hacer una app en Perú?',
-          a: 'Depende de las funciones. Un primer producto (MVP) arranca desde S/ 2,500 (US$ 1,000 para clientes fuera de Perú) e incluye diseño, desarrollo y publicación en las tiendas. Cotizamos gratis en menos de 24 horas hábiles.',
+          a: 'Un MVP (la primera versión de tu app, lista para tus primeros usuarios) cuesta S/18,500 sin IGV e incluye diseño, desarrollo y publicación. Si antes quieres validar la idea, el Sprint de validación cuesta S/3,700 sin IGV. El detalle está en la página de desarrollo de MVP en Perú.',
         },
         {
           q: '¿Ustedes publican la app en el App Store y Google Play?',
@@ -177,11 +177,11 @@ export const SERVICES: ServicePageData[] = [
         },
         {
           q: '¿Cuánto cuesta un proyecto con inteligencia artificial?',
-          a: 'Un chatbot o una automatización inicial arranca desde S/ 2,500 (US$ 1,000 para clientes fuera de Perú), según las integraciones que necesites (WhatsApp, web, CRM, pagos). Te cotizamos gratis en menos de 24 horas hábiles.',
+          a: 'Un chatbot con IA para WhatsApp cuesta S/7,500 sin IGV de implementación más S/450 al mes. El detalle está en la página del chatbot de WhatsApp. Otras automatizaciones se cotizan según su alcance.',
         },
         {
           q: '¿En cuánto tiempo se implementa?',
-          a: 'Un chatbot inicial puede estar operativo en 2 a 4 semanas, incluidas las pruebas con tu equipo y los ajustes de tono y respuestas.',
+          a: 'Un chatbot suele estar listo en 4 a 6 semanas, incluida la verificación de Meta y las pruebas con tu equipo.',
         },
       ],
     },
@@ -241,8 +241,8 @@ export const SERVICES: ServicePageData[] = [
           a: 'Sí. Auditamos tu gasto actual, eliminamos recursos sin uso, ajustamos tamaños y aplicamos planes de ahorro del proveedor para bajar la factura mensual sin afectar el servicio.',
         },
         {
-          q: '¿Ofrecen soporte y monitoreo 24/7?',
-          a: 'Sí. Nuestros planes de soporte incluyen monitoreo continuo, alertas, respaldos automáticos, actualizaciones de seguridad y atención priorizada ante incidentes.',
+          q: '¿Ofrecen soporte y monitoreo?',
+          a: 'Sí, con el Plan Cuidado (desde S/690 al mes sin IGV): monitoreo automático con alertas, respaldos, actualizaciones de seguridad y horas de mejoras cada mes. El detalle está en la página de mantenimiento web en Lima.',
         },
       ],
     },

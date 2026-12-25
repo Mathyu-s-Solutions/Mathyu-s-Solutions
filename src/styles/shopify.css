@@ -1,0 +1,33 @@
+/* Shopify Perú Listo landing + comparison article (MAT-60). Uses existing tokens only. */
+.shp h1 { font-family: var(--font-display); font-size: clamp(32px, 5vw, 56px); line-height: 1.05; letter-spacing: -0.03em; max-width: 22ch; margin: 12px 0 18px; }
+.shp .lead { font-size: 18px; color: var(--fg-dim); max-width: 62ch; }
+.shp-crumbs { font-size: 12px; color: var(--fg-muted); }
+.shp-crumbs a { color: inherit; }
+.shp-eyebrow { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-top: 14px; }
+.shp-price { color: var(--accent); font-size: 14px; margin: 18px 0 0; }
+.shp h2 { margin: 0 0 14px; }
+.shp p, .shp li, .shp td { color: var(--fg-dim); }
+.shp b, .shp strong { color: var(--fg); }
+.shp-list { padding-left: 20px; }
+.shp-list li { margin: 8px 0; }
+.shp-small { font-size: 13px; color: var(--fg-muted); max-width: 80ch; }
+.shp-small p { color: var(--fg-muted); margin: 6px 0; }
+.shp-card { border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: var(--bg-elev); }
+.shp-table-wrap { overflow-x: auto; margin: 16px 0; }
+.shp table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.shp th, .shp td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.shp th { color: var(--fg); font-weight: 600; }
+.shp-faq { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.shp-faq summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+.shp-links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 16px; }
+.shp-final { text-align: center; }
+.shp-final .shp-cta { display: flex; flex-direction: column; align-items: center; }
+.shp-final p { margin-left: auto; margin-right: auto; max-width: 62ch; }
+/* Article */
+.shp-article { max-width: 760px; }
+.shp-article h2 { margin-top: 40px; }
+.shp-article h3 { margin: 22px 0 8px; font-size: 18px; }
+.shp-article p, .shp-article li { font-size: 17px; line-height: 1.7; }
+.shp-byline { font-size: 13px; color: var(--fg-muted); }
+.shp-figure { margin: 26px 0; }
+.shp-figure svg { width: 100%; height: auto; display: block; border-radius: 14px; }
