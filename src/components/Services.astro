@@ -117,5 +117,16 @@ const services = [
         })}
       </div>
     </div>
+    {lang === 'es' && (
+      <p class="svc-tools">
+        ¿Aún no sabes qué necesitas? Prueba nuestras <a href="/es/herramientas-gratis/">herramientas gratis</a>: costo de tu
+        tienda online, diagnóstico de tu idea de app y horas que te ahorra un chatbot.
+      </p>
+    )}
   </div>
 </section>
+
+<style>
+  .svc-tools { margin: 28px 0 0; color: var(--fg-dim); font-size: 15px; line-height: 1.6; }
+  .svc-tools a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>

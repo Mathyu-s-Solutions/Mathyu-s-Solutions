@@ -1,0 +1,594 @@
+---
+/**
+ * Free tool: /es/calculadora-chatbot-whatsapp/  (MAT-58)
+ * "¿Cuántas horas te ahorra un chatbot de WhatsApp?" — the visitor enters THEIR OWN numbers and
+ * sees the hours per month that go into repeated questions today (visible formula), optionally
+ * what those hours cost, and a recommendation: Chatbot IA (S/7,500 + S/450/mes, without IGV),
+ * free WhatsApp Business quick replies (low volume) or "se cotiza según alcance".
+ * Same pattern and `calc-` styles as /es/calculadora-tienda-online/ (MAT-36) and
+ * /es/diagnostico-idea-app/ (MAT-44).
+ *
+ * Rules:
+ *  - Only the visitor's data: no savings percentages, no client figures, no invented averages.
+ *  - Only published prices (Chatbot IA S/7,500 + S/450/month, without IGV).
+ *  - ONE call to action: WhatsApp with the summary prefilled, starting with "CHATBOT - ",
+ *    data-cta="calc-wa-chatbot", tag [ref: web-calc-chatbot], utm_campaign=calc-chatbot.
+ *    Without JS the button still works with a generic CHATBOT message.
+ *  - No backend: plain JS island; nothing is stored or sent except the WhatsApp link the
+ *    visitor chooses to open.
+ *  - Accessible: native inputs with <label>/<fieldset>/<legend>, keyboard by default, result
+ *    announced with aria-live, visible focus, colors from the site tokens.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/calculadora-chatbot-whatsapp/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+const LANDING = '/es/chatbot-whatsapp-peru/';
+
+// ── Offer (published prices, without IGV) ───────────────────────────────────
+const SETUP_PRICE = 'S/7,500';
+const MONTHLY_PRICE = 'S/450';
+// Below this many hours/month of repeated answers (≈ 30 min a day) and without orders or
+// bookings, free WhatsApp Business quick replies are enough. Decision rule, not a statistic.
+const LOW_HOURS = 10;
+
+// ── CTA (no-JS fallback; the script rewrites it with the visitor's numbers) ─
+const WHATSAPP = '51994283802';
+const WA_FALLBACK_TEXT = 'CHATBOT - Quiero saber cuántas horas me ahorra un chatbot de WhatsApp [ref: web-calc-chatbot]';
+const waFallback = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(WA_FALLBACK_TEXT)}&utm_source=web&utm_medium=tool&utm_campaign=calc-chatbot`;
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = '¿Cuántas horas te ahorra un chatbot de WhatsApp? Calculadora';
+const description =
+  'Calcula con tus propios números cuántas horas al mes se van en responder las mismas preguntas por WhatsApp y si te conviene un chatbot con IA. Gratis.';
+
+// ── Inputs (copy can be edited here without touching the HTML) ──────────────
+type Num = { id: string; label: string; help: string; min: number; max: number; step: number; suffix: string };
+const nums: Num[] = [
+  { id: 'mensajes', label: '¿Cuántos mensajes de WhatsApp responden al día?', help: 'Cuenta los chats de un día normal. Si no sabes, revisa los de ayer.', min: 1, max: 5000, step: 1, suffix: 'mensajes al día' },
+  { id: 'minutos', label: '¿Cuántos minutos toma, en promedio, responder cada uno?', help: 'Desde que abres el chat hasta que envías la respuesta (buscar el precio, copiar, pegar).', min: 0.5, max: 60, step: 0.5, suffix: 'minutos' },
+  { id: 'repetidas', label: '¿Qué porcentaje son preguntas que se repiten?', help: 'Precios, horarios, dirección, stock, delivery o estado del pedido.', min: 0, max: 100, step: 1, suffix: '%' },
+  { id: 'dias', label: '¿Cuántos días al mes atienden WhatsApp?', help: 'Por ejemplo: de lunes a viernes son unos 22; de lunes a sábado, unos 26.', min: 1, max: 31, step: 1, suffix: 'días al mes' },
+];
+
+type Opt = { v: string; label: string };
+type Q = { id: string; legend: string; help?: string; type: 'radio' | 'checkbox'; opts: Opt[] };
+const questions: Q[] = [
+  {
+    id: 'horario',
+    legend: '¿Qué pasa con los mensajes que llegan de noche o el fin de semana?',
+    type: 'radio',
+    opts: [
+      { v: 'espera', label: 'Esperan al siguiente día hábil' },
+      { v: 'mano', label: 'Los respondemos a mano, fuera de horario' },
+      { v: 'pocos', label: 'Casi no nos escriben a esas horas' },
+    ],
+  },
+  {
+    id: 'pedidos',
+    legend: '¿Toman pedidos o reservas por WhatsApp?',
+    type: 'radio',
+    opts: [
+      { v: 'si', label: 'Sí' },
+      { v: 'no', label: 'No, solo consultas' },
+    ],
+  },
+  {
+    id: 'conexiones',
+    legend: '¿Con qué tendría que conectarse el chatbot?',
+    help: 'Puedes marcar varias.',
+    type: 'checkbox',
+    opts: [
+      { v: 'sheets', label: 'Google Sheets, un calendario o un CRM' },
+      { v: 'sistema', label: 'Mi sistema de ventas, inventario o ERP' },
+      { v: 'canales', label: 'También Instagram o Facebook Messenger' },
+      { v: 'ninguna', label: 'Con nada, solo WhatsApp y mi web' },
+    ],
+  },
+];
+const TOTAL = nums.length + questions.length;
+
+// ── Structured data (WebApplication + BreadcrumbList) ──────────────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${pageUrl}#app`,
+      name: 'Calculadora: ¿cuántas horas te ahorra un chatbot de WhatsApp?',
+      description,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requiere JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'PEN' },
+      publisher: { '@id': `${ORIGIN}/#organization` },
+      author: { '@id': `${ORIGIN}/#organization` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Chatbot para WhatsApp', item: `${ORIGIN}${LANDING}` },
+        { '@type': 'ListItem', position: 3, name: 'Calculadora de horas', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="calc-page">
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="calc-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <a href={LANDING}>Chatbot para WhatsApp</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Calculadora de horas</span>
+        </nav>
+        <span class="eyebrow mono">Herramienta gratuita · 1 minuto</span>
+        <h1 class="calc-h1">¿Cuántas horas te ahorra un chatbot de WhatsApp?</h1>
+        <p class="lead">
+          Pon tus propios números y mira cuántas horas al mes se van hoy en responder las mismas preguntas. Te decimos si
+          te conviene un chatbot con IA o si basta con las herramientas gratis de WhatsApp Business. Sin registrarte: tus
+          datos no se guardan ni se envían.
+        </p>
+      </div>
+    </header>
+
+    <section class="block calc-block" aria-labelledby="calc-preguntas">
+      <div class="wrap calc-layout">
+        <form id="calc" class="calc-form" novalidate aria-labelledby="calc-preguntas">
+          <h2 id="calc-preguntas" class="calc-h2">Tu WhatsApp en {TOTAL} datos</h2>
+          {nums.map((q, i) => (
+            <div class="calc-q" data-q={q.id}>
+              <label class="calc-legend" for={`in-${q.id}`}>
+                <span class="calc-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {q.label}
+              </label>
+              <p class="calc-help" id={`${q.id}-help`}>{q.help}</p>
+              <div class="calc-numrow">
+                <input
+                  class="calc-num"
+                  id={`in-${q.id}`}
+                  name={q.id}
+                  type="number"
+                  inputmode="decimal"
+                  min={q.min}
+                  max={q.max}
+                  step={q.step}
+                  aria-describedby={`${q.id}-help`}
+                />
+                <span class="calc-suffix">{q.suffix}</span>
+              </div>
+            </div>
+          ))}
+          {questions.map((q, i) => (
+            <fieldset class="calc-q" data-q={q.id}>
+              <legend>
+                <span class="calc-n mono" aria-hidden="true">{String(nums.length + i + 1).padStart(2, '0')}</span>
+                {q.legend}
+              </legend>
+              {q.help && <p class="calc-help" id={`${q.id}-help`}>{q.help}</p>}
+              <div class="calc-opts">
+                {q.opts.map((o) => (
+                  <label class="calc-opt">
+                    <input
+                      type={q.type}
+                      name={q.id}
+                      value={o.v}
+                      data-label={o.label}
+                      aria-describedby={q.help ? `${q.id}-help` : undefined}
+                    />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <div class="calc-q calc-q-opt" data-q="sueldo">
+            <label class="calc-legend" for="in-sueldo">
+              <span class="calc-n mono" aria-hidden="true">+</span>
+              Opcional: ¿cuánto cuesta una hora de la persona que responde?
+            </label>
+            <p class="calc-help" id="sueldo-help">
+              Sueldo mensual ÷ horas trabajadas al mes. Solo sirve para ponerle soles a esas horas; puedes dejarlo vacío.
+            </p>
+            <div class="calc-numrow">
+              <span class="calc-suffix">S/</span>
+              <input class="calc-num" id="in-sueldo" name="sueldo" type="number" inputmode="decimal" min="0" max="1000" step="0.5" aria-describedby="sueldo-help" />
+              <span class="calc-suffix">por hora</span>
+            </div>
+          </div>
+        </form>
+
+        <aside
+          class="calc-result"
+          aria-labelledby="calc-res-title"
+          data-setup-price={SETUP_PRICE}
+          data-monthly-price={MONTHLY_PRICE}
+          data-low-hours={LOW_HOURS}
+          data-total={TOTAL}
+        >
+          <div class="calc-sticky">
+            <p class="eyebrow mono" id="calc-progress">0 de {TOTAL} respondidas</p>
+            <div aria-live="polite" aria-atomic="true">
+              <p id="calc-res-hours" class="calc-hours" hidden></p>
+              <p id="calc-res-formula" class="calc-formula mono" hidden></p>
+              <p id="calc-res-cost" class="calc-desc" hidden></p>
+              <h2 id="calc-res-title" class="calc-res-title">Completa tus datos para ver el resultado</h2>
+              <p id="calc-res-price" class="calc-price" hidden></p>
+              <p id="calc-res-desc" class="calc-desc">
+                El cálculo usa solo los números que pones. No promete porcentajes de ahorro.
+              </p>
+            </div>
+            <ul id="calc-res-why" class="calc-why" hidden></ul>
+            <a
+              id="calc-cta"
+              class="btn calc-btn"
+              href={waFallback}
+              target="_blank"
+              rel="noopener"
+              data-cta="calc-wa-chatbot"
+            >
+              <span id="calc-cta-label">Enviar mis datos por WhatsApp</span><span class="arr" aria-hidden="true">→</span>
+            </a>
+            <p class="calc-note">
+              Se abre WhatsApp con tu resumen ya escrito. Te responde Mathyu, la persona que construye el chatbot. Sin
+              compromiso.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="calc-como">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Cómo lo calculamos</span>
+            <h2 id="calc-como">Una cuenta simple, con tus números.</h2>
+          </div>
+          <p class="desc">
+            Horas al mes = mensajes al día × % de preguntas repetidas × minutos por respuesta ÷ 60 × días al mes. Es el
+            tiempo que hoy se va en contestar lo mismo. Mira qué hace el bot en
+            <a href={LANDING}>chatbot con IA para WhatsApp en Perú</a> o lee
+            <a href="/es/blog/chatbot-whatsapp-para-empresas-peru/">cuándo vale la pena un chatbot</a>.
+          </p>
+        </div>
+        <div class="calc-grid3">
+          <article class="calc-card">
+            <h3>Chatbot IA · {SETUP_PRICE} + {MONTHLY_PRICE}/mes</h3>
+            <p>
+              Precios sin IGV. Responde con tu catálogo y tus precios a cualquier hora, toma pedidos o reservas, y pasa la
+              conversación a una persona cuando hace falta. Incluye WhatsApp Business API, el chat en tu web y una
+              integración (Google Sheets, calendario o CRM).
+            </p>
+          </article>
+          <article class="calc-card">
+            <h3>Respuestas rápidas gratis</h3>
+            <p>
+              Si respondes pocas preguntas repetidas al día, empieza con lo que WhatsApp Business ya trae gratis: respuestas
+              rápidas, mensaje de bienvenida, mensaje de ausencia y catálogo. Cuando el volumen crezca, vuelve a hacer la cuenta.
+            </p>
+          </article>
+          <article class="calc-card">
+            <h3>Se cotiza según alcance</h3>
+            <p>
+              Cuando el bot tiene que conectarse a tu sistema de ventas, inventario o ERP, o atender también Instagram o
+              Facebook Messenger. Parte del Chatbot IA y el precio final se conversa por escrito antes de empezar.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<script>
+  // Plain JS island: computes hours/month from the visitor's numbers, recommends an option
+  // and rewrites the single WhatsApp CTA.
+  const WHATSAPP = '51994283802';
+
+  const form = document.getElementById('calc') as HTMLFormElement | null;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+  type Answers = {
+    mensajes?: number;
+    minutos?: number;
+    repetidas?: number;
+    dias?: number;
+    horario?: string;
+    pedidos?: string;
+    conexiones: string[];
+    sueldo?: number;
+  };
+
+  // Empty, invalid or out-of-range values count as unanswered (the comma replace is a fallback
+  // for browsers that hand back a localized "1,5").
+  function num(f: HTMLFormElement, name: string): number | undefined {
+    const i = f.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    if (!i) return undefined;
+    const raw = i.value.trim().replace(',', '.');
+    if (raw === '') return undefined;
+    const n = Number(raw);
+    const min = Number(i.min);
+    const max = Number(i.max);
+    if (!Number.isFinite(n) || n < min || n > max) return undefined;
+    return n;
+  }
+
+  function read(f: HTMLFormElement): Answers {
+    const fd = new FormData(f);
+    const one = (k: string) => (fd.get(k) as string) || undefined;
+    return {
+      mensajes: num(f, 'mensajes'),
+      minutos: num(f, 'minutos'),
+      repetidas: num(f, 'repetidas'),
+      dias: num(f, 'dias'),
+      horario: one('horario'),
+      pedidos: one('pedidos'),
+      conexiones: fd.getAll('conexiones') as string[],
+      sueldo: num(f, 'sueldo'),
+    };
+  }
+
+  function answered(a: Answers): number {
+    return [a.mensajes, a.minutos, a.repetidas, a.dias, a.horario, a.pedidos, a.conexiones.length ? 'x' : undefined].filter(
+      (v) => v !== undefined,
+    ).length;
+  }
+
+  const fmt = (n: number, d = 1) => n.toLocaleString('es-PE', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+
+  // Hours per month spent answering repeated questions (visitor's data only).
+  function hoursPerMonth(a: Answers): number {
+    return ((a.mensajes ?? 0) * ((a.repetidas ?? 0) / 100) * (a.minutos ?? 0)) / 60 * (a.dias ?? 0);
+  }
+
+  type Offer = { setup: string; monthly: string; low: number };
+  type Result = { kind: 'chatbot' | 'gratis' | 'alcance'; title: string; price: string; desc: string; why: string[]; short: string };
+
+  function recommend(a: Answers, h: number, o: Offer): Result {
+    const notes: string[] = [];
+    if (a.horario === 'espera') notes.push('Los mensajes de noche y del fin de semana hoy esperan: un chatbot los contesta al momento.');
+    if (a.horario === 'mano') notes.push('Hoy alguien responde fuera de horario: un chatbot cubre esas horas por ti.');
+    if (a.pedidos === 'si') notes.push('Toman pedidos o reservas: el bot puede tomarlos y pasarlos a una persona para confirmar.');
+
+    const beyond: string[] = [];
+    if (a.conexiones.includes('sistema')) beyond.push('Conexión con tu sistema de ventas, inventario o ERP.');
+    if (a.conexiones.includes('canales')) beyond.push('Atender también Instagram o Facebook Messenger.');
+
+    if (beyond.length) {
+      return {
+        kind: 'alcance',
+        title: 'Tu chatbot se cotiza según alcance',
+        price: `Base: Chatbot IA ${o.setup} + ${o.monthly}/mes sin IGV + lo que se suma`,
+        desc: 'Tu caso va más allá del chatbot estándar (WhatsApp, web y una integración). Parte del Chatbot IA y el precio final se conversa por escrito antes de empezar.',
+        why: [...beyond, ...notes],
+        short: 'Se cotiza según alcance',
+      };
+    }
+    if (h < o.low && a.pedidos !== 'si') {
+      return {
+        kind: 'gratis',
+        title: 'Empieza con las respuestas rápidas gratis de WhatsApp Business',
+        price: 'S/0 · lo configuras tú en una tarde',
+        desc: 'Con este volumen todavía no necesitas un chatbot con IA. Activa respuestas rápidas, mensaje de bienvenida, mensaje de ausencia y catálogo en WhatsApp Business. Cuando los mensajes crezcan, vuelve a hacer la cuenta.',
+        why: [`Menos de ${o.low} horas al mes en preguntas repetidas.`, ...notes],
+        short: 'Respuestas rápidas gratis de WhatsApp Business',
+      };
+    }
+    return {
+      kind: 'chatbot',
+      title: 'Te conviene un Chatbot IA',
+      price: `${o.setup} sin IGV + ${o.monthly} al mes sin IGV`,
+      desc: 'Responde con tu catálogo y tus precios a cualquier hora, y pasa la conversación a una persona cuando hace falta. Incluye WhatsApp Business API, el chat en tu web y una integración (Google Sheets, calendario o CRM).',
+      why: [`${fmt(h)} horas al mes se van hoy en responder lo mismo.`, ...notes],
+      short: 'Chatbot IA',
+    };
+  }
+
+  function labels(f: HTMLFormElement, name: string): string {
+    return Array.from(f.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`))
+      .map((i) => i.dataset.label || i.value)
+      .join(', ');
+  }
+
+  function waText(f: HTMLFormElement, a: Answers, h: number | null, r: Result | null): string {
+    const parts: string[] = [];
+    if (a.mensajes !== undefined) parts.push(`Mensajes al día: ${fmt(a.mensajes)}`);
+    if (a.minutos !== undefined) parts.push(`Minutos por respuesta: ${fmt(a.minutos)}`);
+    if (a.repetidas !== undefined) parts.push(`Preguntas repetidas: ${fmt(a.repetidas, 0)}%`);
+    if (a.dias !== undefined) parts.push(`Días al mes: ${fmt(a.dias, 0)}`);
+    const add = (k: string, name: string) => {
+      const v = labels(f, name);
+      if (v) parts.push(`${k}: ${v}`);
+    };
+    add('Fuera de horario', 'horario');
+    add('Pedidos o reservas', 'pedidos');
+    add('Conexiones', 'conexiones');
+    if (h !== null) parts.push(`Horas al mes en preguntas repetidas: ${fmt(h)}`);
+    if (h !== null && a.sueldo) parts.push(`Costo aprox.: S/${fmt(h * a.sueldo, 0)} al mes`);
+    if (r) parts.push(`Resultado: ${r.short}`);
+    const body = parts.length
+      ? `Hice la calculadora del chatbot. ${parts.join('; ')}.`
+      : 'Quiero saber cuántas horas me ahorra un chatbot de WhatsApp.';
+    return `CHATBOT - ${body} [ref: web-calc-chatbot]`;
+  }
+
+  // "Con nada" is exclusive with the other connections.
+  function syncNone(f: HTMLFormElement, changed: EventTarget | null) {
+    const t = changed as HTMLInputElement | null;
+    if (!t || t.name !== 'conexiones' || !t.checked) return;
+    f.querySelectorAll<HTMLInputElement>('input[name="conexiones"]').forEach((i) => {
+      if (i !== t && (t.value === 'ninguna' || i.value === 'ninguna')) i.checked = false;
+    });
+  }
+
+  function render(f: HTMLFormElement) {
+    const box = f.closest('.calc-layout')?.querySelector<HTMLElement>('.calc-result');
+    const d = box?.dataset ?? {};
+    const TOTAL = Number(d.total) || 7;
+    const offer: Offer = { setup: d.setupPrice || 'S/7,500', monthly: d.monthlyPrice || 'S/450', low: Number(d.lowHours) || 10 };
+
+    const a = read(f);
+    const n = answered(a);
+    $('calc-progress').textContent = `${n} de ${TOTAL} respondidas`;
+
+    const hoursEl = $('calc-res-hours');
+    const formula = $('calc-res-formula');
+    const cost = $('calc-res-cost');
+    const title = $('calc-res-title');
+    const price = $('calc-res-price');
+    const desc = $('calc-res-desc');
+    const why = $('calc-res-why');
+
+    // Hours appear as soon as the 4 numbers are in (no need to finish the rest).
+    const haveNums = a.mensajes !== undefined && a.minutos !== undefined && a.repetidas !== undefined && a.dias !== undefined;
+    let h: number | null = null;
+    if (haveNums) {
+      h = hoursPerMonth(a);
+      hoursEl.textContent = `${fmt(h)} horas al mes en preguntas repetidas`;
+      formula.textContent = `${fmt(a.mensajes!)} mensajes × ${fmt(a.repetidas!, 0)}% × ${fmt(a.minutos!)} min ÷ 60 × ${fmt(a.dias!, 0)} días = ${fmt(h)} h`;
+      hoursEl.hidden = false;
+      formula.hidden = false;
+      if (a.sueldo) {
+        cost.textContent = `Con S/${fmt(a.sueldo)} por hora, esas horas cuestan unos S/${fmt(h * a.sueldo, 0)} al mes.`;
+        cost.hidden = false;
+      } else cost.hidden = true;
+    } else {
+      hoursEl.hidden = true;
+      formula.hidden = true;
+      cost.hidden = true;
+    }
+
+    let r: Result | null = null;
+    if (n === TOTAL && h !== null) {
+      r = recommend(a, h, offer);
+      title.textContent = r.title;
+      price.textContent = r.price;
+      price.hidden = false;
+      desc.textContent = r.desc;
+      why.replaceChildren(
+        ...['Lo que lo define:', ...r.why].map((t, i) => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          if (i === 0) li.className = 'calc-why-h';
+          return li;
+        }),
+      );
+      why.hidden = false;
+      box?.setAttribute('data-kind', r.kind);
+      $('calc-cta-label').textContent =
+        r.kind === 'chatbot' ? 'Cotizar mi chatbot por WhatsApp' : r.kind === 'alcance' ? 'Cotizar mi proyecto por WhatsApp' : 'Consultar por WhatsApp';
+    } else {
+      title.textContent =
+        n === 0 ? 'Completa tus datos para ver el resultado' : TOTAL - n === 1 ? 'Te falta 1 dato' : `Te faltan ${TOTAL - n} datos`;
+      price.hidden = true;
+      desc.textContent = 'El cálculo usa solo los números que pones. No promete porcentajes de ahorro.';
+      why.hidden = true;
+      box?.removeAttribute('data-kind');
+      $('calc-cta-label').textContent = 'Enviar mis datos por WhatsApp';
+    }
+
+    const cta = $('calc-cta') as HTMLAnchorElement;
+    // wa.me ignores utm_*; kept so outbound-click tracking (GA4) sees the campaign.
+    cta.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText(f, a, h, r))}&utm_source=web&utm_medium=tool&utm_campaign=calc-chatbot`;
+  }
+
+  if (form) {
+    form.addEventListener('input', () => render(form));
+    form.addEventListener('change', (e) => {
+      syncNone(form, e.target);
+      render(form);
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    render(form); // restores state if the browser kept answers (back button)
+  }
+</script>
+
+<style>
+  .calc-crumbs { font-size: 12px; color: var(--fg-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .calc-crumbs a { color: var(--fg-dim); }
+  .calc-crumbs a:hover { color: var(--accent); }
+  .calc-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 18ch; }
+  .calc-h2 { font-size: 22px; margin: 0 0 22px; }
+  .calc-block { padding-top: 0; }
+  .calc-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 40px; align-items: start; }
+
+  .calc-form { display: grid; gap: 18px; }
+  .calc-q { margin: 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); min-width: 0; }
+  .calc-q legend, .calc-legend { float: left; width: 100%; padding: 0; margin: 0 0 14px; font-weight: 600; font-size: 17px; line-height: 1.4; color: var(--fg); }
+  .calc-legend { float: none; display: block; }
+  .calc-q legend + * { clear: both; }
+  .calc-q-opt { border-style: dashed; }
+  .calc-n { color: var(--accent); font-size: 13px; margin-right: 10px; }
+  .calc-help { margin: -6px 0 12px; font-size: 14px; color: var(--fg-dim); }
+  .calc-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .calc-opt {
+    display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+    padding: 10px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-pill, 999px);
+    font-size: 15px; color: var(--fg); background: transparent; transition: border-color .15s;
+  }
+  .calc-opt:hover { border-color: var(--accent); }
+  .calc-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+  .calc-opt:has(input:checked) { border-color: var(--accent); }
+  .calc-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .calc-numrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .calc-num {
+    width: 9ch; min-height: 44px; padding: 8px 12px; font: inherit; font-family: var(--font-mono); font-size: 17px;
+    color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 10px;
+  }
+  .calc-num:hover { border-color: var(--accent); }
+  .calc-num:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+  .calc-suffix { font-size: 15px; color: var(--fg-dim); }
+
+  .calc-sticky { position: sticky; top: 96px; padding: 28px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); }
+  .calc-result[data-kind] .calc-sticky { border-color: var(--accent); }
+  .calc-hours { font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 32px); line-height: 1.15; margin: 10px 0 8px; color: var(--fg); }
+  .calc-formula { font-size: 13px; color: var(--fg-dim); margin: 0 0 12px; padding: 8px 12px; border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+  .calc-res-title { font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 24px); margin: 10px 0 8px; line-height: 1.25; }
+  .calc-price { font-family: var(--font-mono); font-size: 15px; color: var(--fg); margin: 0 0 12px; padding: 8px 12px; border-left: 2px solid var(--accent); }
+  .calc-desc { margin: 0 0 14px; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .calc-why { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; font-size: 14.5px; }
+  .calc-why li { display: flex; gap: 10px; color: var(--fg); line-height: 1.5; }
+  .calc-why li:not(.calc-why-h)::before { content: '✓'; color: var(--accent); font-family: var(--font-mono); }
+  .calc-why .calc-why-h { color: var(--fg-dim); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-family: var(--font-mono); }
+  .calc-btn { width: 100%; justify-content: center; }
+  .calc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .calc-note { margin: 12px 0 0; font-size: 13px; color: var(--fg-dim); line-height: 1.5; }
+
+  .calc-page .desc a { color: var(--accent); }
+  .calc-grid3 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .calc-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .calc-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .calc-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+
+  @media (max-width: 1020px) {
+    .calc-layout { grid-template-columns: 1fr; }
+    .calc-sticky { position: static; }
+    .calc-grid3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .calc-q { padding: 18px; }
+    .calc-opt { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calc-opt { transition: none; }
+  }
+</style>

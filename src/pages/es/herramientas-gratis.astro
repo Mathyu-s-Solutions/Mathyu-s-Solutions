@@ -1,0 +1,242 @@
+---
+/**
+ * Free tools hub: /es/herramientas-gratis/  (MAT-63)
+ * Gathers the 3 free tools so Google and home visitors can reach them:
+ *  - /es/calculadora-tienda-online/     (MAT-36)
+ *  - /es/diagnostico-idea-app/          (MAT-44)
+ *  - /es/calculadora-chatbot-whatsapp/  (MAT-58)
+ *
+ * Rules:
+ *  - No new prices and no invented figures: each card only says what the tool solves, how long it
+ *    takes (same question count / minutes the tools themselves show) and links to it.
+ *  - The main action is opening a tool. ONE secondary call to action: WhatsApp,
+ *    data-cta="tools-wa", tag [ref: web-tools], utm_campaign=tools-hub.
+ *  - JSON-LD: CollectionPage + ItemList (the 3 WebApplication by @id, same @id each tool page
+ *    declares: `${toolUrl}#app`) + BreadcrumbList. Spanish only: no EN hreflang.
+ *  - No client JS.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/herramientas-gratis/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── Secondary CTA (WhatsApp) ────────────────────────────────────────────────
+const WHATSAPP = '51994283802';
+const WA_TEXT = 'Hola, vi las herramientas gratis de la web y quiero consultar por mi proyecto [ref: web-tools]';
+// wa.me ignores utm_*; kept so outbound-click tracking (GA4) sees the campaign.
+const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(WA_TEXT)}&utm_source=web&utm_medium=tool&utm_campaign=tools-hub`;
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = 'Herramientas gratis para tu negocio | Mathyu\'s Solutions';
+const description =
+  'Calcula cuánto cuesta tu tienda online, revisa si tu idea de app está lista y mide cuántas horas te ahorra un chatbot de WhatsApp. Gratis y sin registro.';
+
+// ── Tools (copy can be edited here without touching the HTML) ───────────────
+type Tool = {
+  href: string;
+  name: string; // must match the WebApplication `name` on the tool page
+  h: string;
+  solves: string;
+  time: string;
+  cta: string;
+  related: { href: string; label: string };
+};
+const tools: Tool[] = [
+  {
+    href: '/es/calculadora-tienda-online/',
+    name: 'Calculadora: ¿cuánto cuesta mi tienda online?',
+    h: '¿Cuánto cuesta mi tienda online?',
+    solves:
+      'Te dice si te basta una plantilla o necesitas una tienda a medida para vender en Perú con Yape, Plin, tarjeta, envíos Shalom u Olva y boleta SUNAT.',
+    time: '6 preguntas · 1 minuto',
+    cta: 'Calcular mi tienda',
+    related: { href: '/es/tienda-online-peru/', label: 'Tiendas online en Perú' },
+  },
+  {
+    href: '/es/diagnostico-idea-app/',
+    name: 'Diagnóstico: ¿mi idea de app está lista para construirse?',
+    h: '¿Mi idea de app está lista para construirse?',
+    solves:
+      'Te dice si conviene validar primero tu idea o si ya puedes construir tu MVP, con los precios publicados en soles.',
+    time: '7 preguntas · 2 minutos',
+    cta: 'Hacer el diagnóstico',
+    related: { href: '/es/desarrollo-mvp-peru/', label: 'Desarrollo de MVP' },
+  },
+  {
+    href: '/es/calculadora-chatbot-whatsapp/',
+    name: 'Calculadora: ¿cuántas horas te ahorra un chatbot de WhatsApp?',
+    h: '¿Cuántas horas te ahorra un chatbot de WhatsApp?',
+    solves:
+      'Con tus propios números, calcula cuántas horas al mes se van en responder las mismas preguntas y si te conviene un chatbot con IA o las respuestas rápidas gratis.',
+    time: '7 datos · 1 minuto',
+    cta: 'Calcular mis horas',
+    related: { href: '/es/chatbot-whatsapp-peru/', label: 'Chatbot para WhatsApp' },
+  },
+];
+
+// ── Structured data (CollectionPage + ItemList + BreadcrumbList) ────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: 'Herramientas gratis para tu negocio',
+      description,
+      inLanguage: 'es-PE',
+      isAccessibleForFree: true,
+      publisher: { '@id': `${ORIGIN}/#organization` },
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      mainEntity: { '@id': `${pageUrl}#tools` },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${pageUrl}#tools`,
+      name: 'Herramientas gratis de Mathyu\'s Solutions',
+      numberOfItems: tools.length,
+      itemListOrder: 'https://schema.org/ItemListUnordered',
+      itemListElement: tools.map((t, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${ORIGIN}${t.href}`,
+        item: {
+          '@type': 'WebApplication',
+          '@id': `${ORIGIN}${t.href}#app`,
+          name: t.name,
+          url: `${ORIGIN}${t.href}`,
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Web',
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'PEN' },
+        },
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Herramientas gratis', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="tools-page">
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="tools-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Herramientas gratis</span>
+        </nav>
+        <span class="eyebrow mono">Gratis · sin registro</span>
+        <h1 class="tools-h1">Herramientas gratis para tu negocio</h1>
+        <p class="lead">
+          Antes de hablar con nadie, saca tus propias cuentas. Cada herramienta toma uno o dos minutos y te da una
+          respuesta al instante. Tus respuestas no se guardan ni se envían.
+        </p>
+      </div>
+    </header>
+
+    <section class="block tools-block" aria-labelledby="tools-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">3 herramientas</span>
+            <h2 id="tools-title">Elige la que va con tu proyecto</h2>
+          </div>
+          <p class="desc">
+            Tienda online, app o chatbot de WhatsApp. Al final de cada una verás una recomendación con los precios que ya
+            publicamos, sin letra chica.
+          </p>
+        </div>
+
+        <ul class="tools-grid" role="list">
+          {tools.map((t) => (
+            <li class="tools-card">
+              <p class="tools-time mono">{t.time}</p>
+              <h3><a class="tools-link" href={t.href}>{t.h}</a></h3>
+              <p class="tools-solves">{t.solves}</p>
+              <p class="tools-go" aria-hidden="true">{t.cta} <span class="arr">→</span></p>
+              <p class="tools-related">
+                Servicio relacionado: <a href={t.related.href}>{t.related.label}</a>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="block tools-close" aria-labelledby="tools-wa-title">
+      <div class="wrap tools-close-in">
+        <div>
+          <h2 id="tools-wa-title" class="tools-h2">¿Prefieres contarlo directamente?</h2>
+          <p class="tools-close-p">
+            Si tu proyecto no encaja en ninguna, escríbeme y te respondo yo, Mathyu, la persona que lo construye. Sin
+            compromiso.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href={waHref} target="_blank" rel="noopener" data-cta="tools-wa">
+          Escribir por WhatsApp<span class="arr" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<style>
+  .tools-crumbs { font-size: 12px; color: var(--fg-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .tools-crumbs a { color: var(--fg-dim); }
+  .tools-crumbs a:hover { color: var(--accent); }
+  .tools-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 18ch; }
+  .tools-block { padding-top: 0; }
+
+  .tools-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .tools-card {
+    position: relative; display: flex; flex-direction: column; gap: 12px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px;
+    transition: border-color .15s;
+  }
+  .tools-card:hover, .tools-card:focus-within { border-color: var(--accent); }
+  .tools-time { margin: 0; font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  .tools-card h3 { margin: 0; font-size: 20px; line-height: 1.3; }
+  .tools-link { color: var(--fg); text-decoration: none; }
+  /* Whole card is clickable via the heading link (stretched link). */
+  .tools-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .tools-link:focus-visible { outline: none; }
+  .tools-card:has(.tools-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .tools-solves { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; flex: 1; }
+  .tools-go { margin: 4px 0 0; font-weight: 600; color: var(--accent); }
+  .tools-related { margin: 0; font-size: 13px; color: var(--fg-dim); }
+  /* Keep the secondary link above the stretched card link. */
+  .tools-related a { position: relative; z-index: 1; color: var(--fg-dim); text-decoration: underline; }
+  .tools-related a:hover { color: var(--accent); }
+
+  .tools-close-in {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    padding-top: 32px; padding-bottom: 32px; border-top: 1px solid var(--line);
+  }
+  .tools-h2 { font-size: clamp(22px, 2.6vw, 30px); margin: 0 0 8px; }
+  .tools-close-p { margin: 0; color: var(--fg-dim); max-width: 60ch; line-height: 1.6; }
+  .tools-close .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (max-width: 1020px) {
+    .tools-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tools-card { transition: none; }
+  }
+</style>

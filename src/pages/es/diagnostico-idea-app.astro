@@ -1,0 +1,545 @@
+---
+/**
+ * Free tool: /es/diagnostico-idea-app/  (MAT-44)
+ * "¿Mi idea de app está lista para construirse?" — 7 readiness questions → recommends the
+ * Sprint de validación (S/3,700), the MVP (S/18,500, without IGV) or "se cotiza según alcance".
+ * Same pattern and `calc-` styles as /es/calculadora-tienda-online/ (MAT-36).
+ *
+ * Rules:
+ *  - Only published prices (Sprint S/3,700 · MVP S/18,500, without IGV; 50% / 50%).
+ *    Lead times are the same ones used on /es/desarrollo-mvp-peru/ (MAT-37), still pending
+ *    confirmation by Mathyu: edit SPRINT_TIME / MVP_TIME below if they change.
+ *  - ONE call to action: WhatsApp with the answers prefilled, starting with "MVP - ",
+ *    data-cta="calc-wa-mvp", tag [ref: web-calc-mvp], utm_campaign=calc-mvp.
+ *    Without JS the button still works with a generic MVP message.
+ *  - No backend: plain JS island; nothing is sent anywhere except the WhatsApp link the
+ *    visitor chooses to open.
+ *  - Accessible: native radios/checkboxes inside <fieldset>/<legend>, keyboard by default,
+ *    result announced with aria-live, visible focus, colors from the site tokens.
+ * Self-contained: only depends on BaseLayout, Nav, Footer, ContactModal and SiteBehavior.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import ContactModal from '../../components/ContactModal.astro';
+import SiteBehavior from '../../components/SiteBehavior.astro';
+
+const lang = 'es' as const;
+const path = '/es/diagnostico-idea-app/';
+const ORIGIN = 'https://mathyusolutions.com';
+const pageUrl = `${ORIGIN}${path}`;
+
+// ── Offer (published prices; lead times [confirmar con Mathyu], same as MAT-37) ──
+const SPRINT_PRICE = 'S/3,700';
+const MVP_PRICE = 'S/18,500';
+const SPRINT_TIME = 'unas 2 semanas';
+const MVP_TIME = 'de 8 a 12 semanas';
+
+// ── CTA (no-JS fallback; the script rewrites it with the visitor's answers) ──
+const WHATSAPP = '51994283802';
+const WA_FALLBACK_TEXT = 'MVP - Quiero saber si mi idea de app está lista para construirse [ref: web-calc-mvp]';
+const waFallback = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(WA_FALLBACK_TEXT)}&utm_source=web&utm_medium=tool&utm_campaign=calc-mvp`;
+
+// ── SEO ────────────────────────────────────────────────────────────────────
+const title = '¿Tu idea de app está lista para construirse? Test gratis';
+const description =
+  'Responde 7 preguntas y descubre si tu idea de app necesita validarse primero o ya está lista para un MVP. Con precios reales en soles. Gratis, en 2 minutos.';
+
+// ── Questions (copy can be edited here without touching the HTML) ───────────
+type Opt = { v: string; label: string };
+type Q = { id: string; legend: string; help?: string; type: 'radio' | 'checkbox'; opts: Opt[] };
+
+const questions: Q[] = [
+  {
+    id: 'validado',
+    legend: '¿Ya conversaste con personas que tienen el problema que tu app resuelve?',
+    help: 'Clientes o usuarios reales que te confirmaron que lo usarían, no solo amigos o familia.',
+    type: 'radio',
+    opts: [
+      { v: 'si', label: 'Sí' },
+      { v: 'no', label: 'Todavía no' },
+    ],
+  },
+  {
+    id: 'paga',
+    legend: '¿Quién va a pagar por tu producto?',
+    type: 'radio',
+    opts: [
+      { v: 'personas', label: 'Las personas que lo usan' },
+      { v: 'empresas', label: 'Empresas o negocios' },
+      { v: 'terceros', label: 'Terceros (comisión, anuncios, patrocinio)' },
+      { v: 'interno', label: 'Es para mi propio negocio' },
+      { v: 'nose', label: 'Aún no lo tengo claro' },
+    ],
+  },
+  {
+    id: 'funciones',
+    legend: '¿Cuántas funciones son imprescindibles en la primera versión?',
+    help: 'Lo mínimo para que alguien la use, por ejemplo: registrarse, reservar y pagar son 3.',
+    type: 'radio',
+    opts: [
+      { v: 'f3', label: 'De 1 a 3' },
+      { v: 'f6', label: 'De 4 a 6' },
+      { v: 'f7', label: '7 o más' },
+      { v: 'nose', label: 'No lo tengo claro' },
+    ],
+  },
+  {
+    id: 'plataforma',
+    legend: '¿Dónde la van a usar tus usuarios?',
+    type: 'radio',
+    opts: [
+      { v: 'web', label: 'En la web (navegador)' },
+      { v: 'app', label: 'App para celular (iPhone y Android)' },
+      { v: 'ambas', label: 'Las dos: web y app' },
+    ],
+  },
+  {
+    id: 'integraciones',
+    legend: '¿Qué tiene que conectar desde el primer día?',
+    help: 'Puedes marcar varias.',
+    type: 'checkbox',
+    opts: [
+      { v: 'pagos', label: 'Pagos (tarjeta o Yape)' },
+      { v: 'whatsapp', label: 'WhatsApp' },
+      { v: 'ia', label: 'Inteligencia artificial' },
+      { v: 'sistema', label: 'Un sistema que ya uso (ERP, CRM, Excel…)' },
+      { v: 'ninguna', label: 'Nada de eso por ahora' },
+    ],
+  },
+  {
+    id: 'plazo',
+    legend: '¿Para cuándo la necesitas?',
+    type: 'radio',
+    opts: [
+      { v: 'p1', label: 'En menos de 1 mes' },
+      { v: 'p3', label: 'En 1 a 3 meses' },
+      { v: 'p6', label: 'En más de 3 meses' },
+      { v: 'sin', label: 'Sin fecha fija' },
+    ],
+  },
+  {
+    id: 'presupuesto',
+    legend: '¿Ya tienes un presupuesto definido para construirla?',
+    type: 'radio',
+    opts: [
+      { v: 'si', label: 'Sí' },
+      { v: 'no', label: 'Todavía no' },
+    ],
+  },
+];
+
+// ── Structured data (WebApplication + BreadcrumbList) ──────────────────────
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${pageUrl}#app`,
+      name: 'Diagnóstico: ¿mi idea de app está lista para construirse?',
+      description,
+      url: pageUrl,
+      inLanguage: 'es-PE',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Requiere JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'PEN' },
+      publisher: { '@id': `${ORIGIN}/#organization` },
+      author: { '@id': `${ORIGIN}/#organization` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${ORIGIN}/es/` },
+        { '@type': 'ListItem', position: 2, name: 'Desarrollo de MVP', item: `${ORIGIN}/es/desarrollo-mvp-peru/` },
+        { '@type': 'ListItem', position: 3, name: 'Diagnóstico de idea de app', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+<BaseLayout title={title} description={description} lang={lang} path={path} esHref={path} enHref={null}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Nav lang={lang} />
+  <main class="calc-page">
+    <header class="hero" id="top">
+      <div class="wrap">
+        <nav class="calc-crumbs mono" aria-label="Ruta de navegación">
+          <a href="/es/">Inicio</a> <span aria-hidden="true">/</span>
+          <a href="/es/desarrollo-mvp-peru/">Desarrollo de MVP</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Diagnóstico de idea de app</span>
+        </nav>
+        <span class="eyebrow mono">Herramienta gratuita · 2 minutos</span>
+        <h1 class="calc-h1">¿Mi idea de app está lista para construirse?</h1>
+        <p class="lead">
+          Responde 7 preguntas y te digo si conviene validar primero tu idea o si ya puedes construir tu MVP, con precios
+          reales en soles. Sin registrarte: tus respuestas no se guardan ni se envían.
+        </p>
+      </div>
+    </header>
+
+    <section class="block calc-block" aria-labelledby="calc-preguntas">
+      <div class="wrap calc-layout">
+        <form id="calc" class="calc-form" novalidate aria-labelledby="calc-preguntas">
+          <h2 id="calc-preguntas" class="calc-h2">Tu idea en 7 preguntas</h2>
+          {questions.map((q, i) => (
+            <fieldset class="calc-q" data-q={q.id}>
+              <legend>
+                <span class="calc-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {q.legend}
+              </legend>
+              {q.help && <p class="calc-help" id={`${q.id}-help`}>{q.help}</p>}
+              <div class="calc-opts">
+                {q.opts.map((o) => (
+                  <label class="calc-opt">
+                    <input
+                      type={q.type}
+                      name={q.id}
+                      value={o.v}
+                      data-label={o.label}
+                      aria-describedby={q.help ? `${q.id}-help` : undefined}
+                    />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </form>
+
+        <aside
+          class="calc-result"
+          aria-labelledby="calc-res-title"
+          data-sprint-price={SPRINT_PRICE}
+          data-mvp-price={MVP_PRICE}
+          data-sprint-time={SPRINT_TIME}
+          data-mvp-time={MVP_TIME}
+        >
+          <div class="calc-sticky">
+            <p class="eyebrow mono" id="calc-progress">0 de 7 respondidas</p>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="calc-res-title" class="calc-res-title">Responde las preguntas para ver tu resultado</h2>
+              <p id="calc-res-price" class="calc-price" hidden></p>
+              <p id="calc-res-desc" class="calc-desc">
+                Tu recomendación aparece aquí al instante. Solo usamos precios publicados por Mathyu's Solutions.
+              </p>
+            </div>
+            <ul id="calc-res-why" class="calc-why" hidden></ul>
+            <a
+              id="calc-cta"
+              class="btn calc-btn"
+              href={waFallback}
+              target="_blank"
+              rel="noopener"
+              data-cta="calc-wa-mvp"
+            >
+              <span id="calc-cta-label">Enviar mis respuestas por WhatsApp</span><span class="arr" aria-hidden="true">→</span>
+            </a>
+            <p class="calc-note">
+              Se abre WhatsApp con tus respuestas ya escritas. Te responde Mathyu, la persona que construye tu producto. Sin
+              compromiso.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="calc-como">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow mono">Cómo lo decidimos</span>
+            <h2 id="calc-como">Tres resultados posibles, con precios publicados.</h2>
+          </div>
+          <p class="desc">
+            Precios sin IGV; se paga 50% al firmar y 50% en la entrega. Mira el detalle en
+            <a href="/es/desarrollo-mvp-peru/">desarrollo de MVP en Perú</a> o compara con el mercado en
+            <a href="/es/blog/cuanto-cuesta-hacer-una-app-en-peru/">cuánto cuesta hacer una app en Perú</a>.
+          </p>
+        </div>
+        <div class="calc-grid3">
+          <article class="calc-card">
+            <h3>Sprint de validación · {SPRINT_PRICE}</h3>
+            <p>
+              Para cuando todavía no sabes si alguien pagará, qué funciones son las mínimas o cuánto vas a invertir. En
+              {SPRINT_TIME} sales con un mapa de funciones priorizado, un prototipo clicable para mostrar a clientes reales,
+              un plan técnico y una propuesta cerrada del MVP.
+            </p>
+          </article>
+          <article class="calc-card">
+            <h3>MVP · {MVP_PRICE}</h3>
+            <p>
+              Para cuando el problema está validado, sabes quién paga y tienes pocas funciones claras. Diseño, app para
+              celular o web, panel de administración, backend en la nube y publicación. Listo {MVP_TIME} según el alcance.
+            </p>
+          </article>
+          <article class="calc-card">
+            <h3>Se cotiza según alcance</h3>
+            <p>
+              Cuando la primera versión ya es grande: web y app a la vez, 7 funciones o más, inteligencia artificial o
+              conexión con un sistema que ya usas. Parte del MVP y el precio final se conversa por escrito antes de empezar.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer lang={lang} />
+  <ContactModal lang={lang} />
+  <SiteBehavior lang={lang} />
+</BaseLayout>
+
+<script>
+  // Plain JS island: reads the form, recommends Sprint / MVP / scope and rewrites the single WhatsApp CTA.
+  const WHATSAPP = '51994283802';
+  const TOTAL = 7;
+
+  const form = document.getElementById('calc') as HTMLFormElement | null;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+  type Answers = {
+    validado?: string;
+    paga?: string;
+    funciones?: string;
+    plataforma?: string;
+    integraciones: string[];
+    plazo?: string;
+    presupuesto?: string;
+  };
+
+  function read(f: HTMLFormElement): Answers {
+    const fd = new FormData(f);
+    const one = (k: string) => (fd.get(k) as string) || undefined;
+    return {
+      validado: one('validado'),
+      paga: one('paga'),
+      funciones: one('funciones'),
+      plataforma: one('plataforma'),
+      integraciones: fd.getAll('integraciones') as string[],
+      plazo: one('plazo'),
+      presupuesto: one('presupuesto'),
+    };
+  }
+
+  function answered(a: Answers): number {
+    return [a.validado, a.paga, a.funciones, a.plataforma, a.integraciones.length ? 'x' : '', a.plazo, a.presupuesto].filter(Boolean)
+      .length;
+  }
+
+  type Offer = { sprintPrice: string; mvpPrice: string; sprintTime: string; mvpTime: string };
+  type Result = { kind: 'sprint' | 'mvp' | 'alcance'; title: string; price: string; desc: string; why: string[]; short: string };
+
+  function recommend(a: Answers, o: Offer): Result {
+    // 1) Readiness gaps → start with the Sprint de validación.
+    const gaps: string[] = [];
+    if (a.validado === 'no') gaps.push('Todavía no confirmaste el problema con usuarios reales.');
+    if (a.paga === 'nose') gaps.push('Aún no está claro quién paga ni cómo vas a ganar dinero.');
+    if (a.funciones === 'nose') gaps.push('Falta definir cuáles son las funciones mínimas.');
+    if (a.presupuesto === 'no') gaps.push('Todavía no tienes un presupuesto definido: el Sprint te da el costo exacto del MVP.');
+
+    // 2) Beyond the standard MVP → quoted by scope.
+    const beyond: string[] = [];
+    if (a.plataforma === 'ambas') beyond.push('Web y app para celular desde la primera versión.');
+    if (a.funciones === 'f7') beyond.push('7 funciones imprescindibles o más.');
+    if (a.integraciones.includes('ia')) beyond.push('Inteligencia artificial dentro del producto.');
+    if (a.integraciones.includes('sistema')) beyond.push('Conexión con un sistema que ya usas.');
+
+    // Honest note about lead time (applies to any result).
+    const rush = a.plazo === 'p1' ? [`En menos de 1 mes no se llega a un MVP: el Sprint toma ${o.sprintTime} y el MVP ${o.mvpTime}.`] : [];
+
+    if (gaps.length) {
+      return {
+        kind: 'sprint',
+        title: 'Empieza con el Sprint de validación',
+        price: `${o.sprintPrice} sin IGV · ${o.sprintTime}`,
+        desc: 'Antes de invertir en desarrollo, confirma que tu idea funciona. Sales con un prototipo clicable para mostrar a clientes reales, un plan técnico y una propuesta cerrada del MVP con alcance, plazo y precio.',
+        why: [
+          ...gaps,
+          ...(beyond.length ? ['Tu primera versión pinta grande: el Sprint te ayuda a recortarla a lo mínimo.'] : []),
+          ...rush,
+        ],
+        short: 'Sprint de validación',
+      };
+    }
+    if (beyond.length) {
+      return {
+        kind: 'alcance',
+        title: 'Tu MVP se cotiza según alcance',
+        price: `Base: MVP ${o.mvpPrice} sin IGV + lo que se suma`,
+        desc: 'Tu idea está bien encaminada, pero la primera versión va más allá del MVP estándar. Parte del MVP y el precio final se conversa por escrito antes de empezar. Si prefieres recortarla primero, el Sprint de validación sirve justo para eso.',
+        why: [...beyond, ...rush],
+        short: 'Se cotiza según alcance',
+      };
+    }
+    return {
+      kind: 'mvp',
+      title: 'Tu idea está lista para un MVP',
+      price: `${o.mvpPrice} sin IGV · ${o.mvpTime}`,
+      desc: 'Incluye diseño, app para celular o web, registro e inicio de sesión, el flujo principal, panel de administración, backend en la nube y publicación. Pagos con tarjeta o Yape si tu producto los necesita.',
+      why: [
+        'Ya confirmaste el problema con usuarios reales.',
+        'Sabes quién paga y tienes un presupuesto definido.',
+        'La primera versión tiene pocas funciones y una sola plataforma.',
+        ...rush,
+      ],
+      short: 'MVP',
+    };
+  }
+
+  function labels(f: HTMLFormElement, name: string): string {
+    return Array.from(f.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`))
+      .map((i) => i.dataset.label || i.value)
+      .join(', ');
+  }
+
+  function waText(f: HTMLFormElement, r: Result | null): string {
+    const parts: string[] = [];
+    const add = (k: string, name: string) => {
+      const v = labels(f, name);
+      if (v) parts.push(`${k}: ${v}`);
+    };
+    add('Validado con usuarios', 'validado');
+    add('Quién paga', 'paga');
+    add('Funciones imprescindibles', 'funciones');
+    add('Plataforma', 'plataforma');
+    add('Integraciones', 'integraciones');
+    add('Plazo', 'plazo');
+    add('Presupuesto definido', 'presupuesto');
+    if (r) parts.push(`Resultado: ${r.short}`);
+    const body = parts.length
+      ? `Hice el diagnóstico de mi idea de app. ${parts.join('; ')}.`
+      : 'Quiero saber si mi idea de app está lista para construirse.';
+    return `MVP - ${body} [ref: web-calc-mvp]`;
+  }
+
+  // "Nada de eso por ahora" is exclusive with the other integrations.
+  function syncNone(f: HTMLFormElement, changed: EventTarget | null) {
+    const t = changed as HTMLInputElement | null;
+    if (!t || t.name !== 'integraciones' || !t.checked) return;
+    f.querySelectorAll<HTMLInputElement>('input[name="integraciones"]').forEach((i) => {
+      if (i !== t && (t.value === 'ninguna' || i.value === 'ninguna')) i.checked = false;
+    });
+  }
+
+  function render(f: HTMLFormElement) {
+    const a = read(f);
+    const n = answered(a);
+    $('calc-progress').textContent = `${n} de ${TOTAL} respondidas`;
+
+    const title = $('calc-res-title');
+    const price = $('calc-res-price');
+    const desc = $('calc-res-desc');
+    const why = $('calc-res-why');
+    const box = f.closest('.calc-layout')?.querySelector<HTMLElement>('.calc-result');
+    const d = box?.dataset ?? {};
+    const offer: Offer = {
+      sprintPrice: d.sprintPrice || 'S/3,700',
+      mvpPrice: d.mvpPrice || 'S/18,500',
+      sprintTime: d.sprintTime || 'unas 2 semanas',
+      mvpTime: d.mvpTime || 'de 8 a 12 semanas',
+    };
+
+    let r: Result | null = null;
+    if (n === TOTAL) {
+      r = recommend(a, offer);
+      title.textContent = r.title;
+      price.textContent = r.price;
+      price.hidden = false;
+      desc.textContent = r.desc;
+      why.replaceChildren(
+        ...['Lo que lo define:', ...r.why].map((t, i) => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          if (i === 0) li.className = 'calc-why-h';
+          return li;
+        }),
+      );
+      why.hidden = false;
+      box?.setAttribute('data-kind', r.kind);
+      $('calc-cta-label').textContent =
+        r.kind === 'sprint' ? 'Quiero validar mi idea por WhatsApp' : r.kind === 'mvp' ? 'Cotizar mi MVP por WhatsApp' : 'Cotizar mi proyecto por WhatsApp';
+    } else {
+      title.textContent =
+        n === 0 ? 'Responde las preguntas para ver tu resultado' : TOTAL - n === 1 ? 'Te falta 1 pregunta' : `Te faltan ${TOTAL - n} preguntas`;
+      price.hidden = true;
+      desc.textContent = "Tu recomendación aparece aquí al instante. Solo usamos precios publicados por Mathyu's Solutions.";
+      why.hidden = true;
+      box?.removeAttribute('data-kind');
+      $('calc-cta-label').textContent = 'Enviar mis respuestas por WhatsApp';
+    }
+
+    const cta = $('calc-cta') as HTMLAnchorElement;
+    // wa.me ignores utm_*; kept so outbound-click tracking (GA4) sees the campaign.
+    cta.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText(f, r))}&utm_source=web&utm_medium=tool&utm_campaign=calc-mvp`;
+  }
+
+  if (form) {
+    form.addEventListener('change', (e) => {
+      syncNone(form, e.target);
+      render(form);
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    render(form); // restores state if the browser kept answers (back button)
+  }
+</script>
+
+<style>
+  .calc-crumbs { font-size: 12px; color: var(--fg-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .calc-crumbs a { color: var(--fg-dim); }
+  .calc-crumbs a:hover { color: var(--accent); }
+  .calc-h1 { font-size: clamp(34px, 5vw, 60px); margin: 18px 0 22px; max-width: 18ch; }
+  .calc-h2 { font-size: 22px; margin: 0 0 22px; }
+  .calc-block { padding-top: 0; }
+  .calc-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 40px; align-items: start; }
+
+  .calc-form { display: grid; gap: 18px; }
+  .calc-q { margin: 0; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); min-width: 0; }
+  .calc-q legend { float: left; width: 100%; padding: 0; margin: 0 0 14px; font-weight: 600; font-size: 17px; line-height: 1.4; color: var(--fg); }
+  .calc-q legend + * { clear: both; }
+  .calc-n { color: var(--accent); font-size: 13px; margin-right: 10px; }
+  .calc-help { margin: -6px 0 12px; font-size: 14px; color: var(--fg-dim); }
+  .calc-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .calc-opt {
+    display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+    padding: 10px 16px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-pill, 999px);
+    font-size: 15px; color: var(--fg); background: transparent; transition: border-color .15s;
+  }
+  .calc-opt:hover { border-color: var(--accent); }
+  .calc-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+  .calc-opt:has(input:checked) { border-color: var(--accent); }
+  .calc-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .calc-sticky { position: sticky; top: 96px; padding: 28px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-card); }
+  .calc-result[data-kind] .calc-sticky { border-color: var(--accent); }
+  .calc-res-title { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 28px); margin: 10px 0 8px; line-height: 1.2; }
+  .calc-price { font-family: var(--font-mono); font-size: 15px; color: var(--fg); margin: 0 0 12px; padding: 8px 12px; border-left: 2px solid var(--accent); }
+  .calc-desc { margin: 0 0 14px; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+  .calc-why { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; font-size: 14.5px; }
+  .calc-why li { display: flex; gap: 10px; color: var(--fg); line-height: 1.5; }
+  .calc-why li:not(.calc-why-h)::before { content: '✓'; color: var(--accent); font-family: var(--font-mono); }
+  .calc-why .calc-why-h { color: var(--fg-dim); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-family: var(--font-mono); }
+  .calc-btn { width: 100%; justify-content: center; }
+  .calc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .calc-note { margin: 12px 0 0; font-size: 13px; color: var(--fg-dim); line-height: 1.5; }
+
+  .calc-page .desc a { color: var(--accent); }
+  .calc-grid3 { display: grid; gap: 22px; grid-template-columns: repeat(3, 1fr); }
+  .calc-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; }
+  .calc-card h3 { margin: 0 0 10px; font-size: 19px; }
+  .calc-card p { margin: 0; color: var(--fg-dim); line-height: 1.6; font-size: 15px; }
+
+  @media (max-width: 1020px) {
+    .calc-layout { grid-template-columns: 1fr; }
+    .calc-sticky { position: static; }
+    .calc-grid3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .calc-q { padding: 18px; }
+    .calc-opt { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .calc-opt { transition: none; }
+  }
+</style>
