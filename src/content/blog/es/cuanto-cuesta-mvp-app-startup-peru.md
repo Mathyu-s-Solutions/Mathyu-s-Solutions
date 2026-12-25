@@ -2,9 +2,9 @@
 lang: es
 title: "¿Cuánto cuesta un MVP para tu startup en Perú?"
 heading: "¿Cuánto cuesta hacer un MVP o una app para tu startup en Perú?"
-description: "Qué mueve el precio de un MVP en Perú, qué dejar fuera de la primera versión y cuándo validar sin programar. MVP desde S/2,500."
+description: "Qué mueve el precio de un MVP en Perú, qué dejar fuera de la primera versión y cuándo validar sin programar. MVP S/18,500 sin IGV."
 pubDate: 2026-12-24
-updatedDate: 2026-12-24
+updatedDate: 2026-12-25
 tags: ["MVP", "Startups", "Desarrollo de apps", "Perú"]
 imageAlt: "Ilustración de un MVP pequeño frente a un producto completo a medio construir"
 cta:
@@ -13,7 +13,7 @@ cta:
   id: "blog-wa-mvp"
 faqs:
   - q: "¿Cuánto cuesta un MVP en Perú?"
-    a: "Con nosotros, un primer producto (MVP) arranca desde S/2,500 (US$1,000 para clientes fuera de Perú). El precio final depende del alcance, las plataformas, las integraciones, los pagos y si incluye inteligencia artificial."
+    a: "En Mathyu's Solutions, el MVP cuesta S/18,500 sin IGV e incluye diseño, desarrollo y publicación, en 8 a 12 semanas según el alcance. Si antes quieres validar la idea, el Sprint de validación cuesta S/3,700 sin IGV. Lo que entra en esa primera versión depende de las plataformas, las integraciones, los pagos y si incluye inteligencia artificial."
   - q: "¿Es mejor empezar con una app web o una app móvil?"
     a: "Para muchas startups, una app web que se vea bien en el celular es el primer paso más económico. Conviene ir a app móvil cuando el producto necesita notificaciones, cámara, GPS u otras funciones del teléfono."
   - q: "¿Cuánto tiempo toma desarrollar un MVP?"
@@ -71,7 +71,7 @@ Para un MVP, lo usual es empezar con una sola [función de IA](/es/software-con-
 
 ## Entonces, ¿cuánto cuesta?
 
-En [Mathyu's Solutions](/es/desarrollo-de-apps/), **un primer producto (MVP) arranca desde S/2,500** (US$1,000 para clientes fuera de Perú), con diseño, desarrollo y publicación incluidos. El precio final depende de los cinco factores de arriba, y por eso cada proyecto se cotiza según su alcance.
+En [Mathyu's Solutions](/es/desarrollo-mvp-peru/), **el MVP cuesta S/18,500 sin IGV** e incluye diseño, desarrollo y publicación, en 8 a 12 semanas según el alcance. Si antes quieres validar la idea, el **Sprint de validación cuesta S/3,700 sin IGV**. Los cinco factores de arriba definen qué entra en esa primera versión y cuánto tarda, y por eso el alcance se cierra contigo antes de empezar.
 
 Si quieres ver rangos por tipo de app (app de negocio, app con pagos, marketplace), los detallamos en la guía [¿Cuánto cuesta hacer una app en Perú?](/es/blog/cuanto-cuesta-hacer-una-app-en-peru/).
 
