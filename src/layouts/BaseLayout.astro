@@ -11,6 +11,7 @@ import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolag
 import bodyFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
+import GA4 from '../components/GA4.astro';
 import { SITE } from '../data/site';
 import { SERVICES } from '../data/services';
 import type { QA } from '../data/faq';
@@ -404,6 +405,7 @@ const graph = {
 
     <!-- Structured data: one linked graph for the whole page -->
     <script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />
+    <GA4 />
   </head>
   <body>
     <a href="#top" class="visually-hidden">Skip to content</a>

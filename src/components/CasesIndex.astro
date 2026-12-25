@@ -1,6 +1,6 @@
 ---
+import { waAttrs } from '../data/waCta';
 import type { Lang } from '../i18n/utils';
-import { SITE } from '../data/site';
 import { CASES, CASES_UI, casePath, casesIndexPath } from '../data/cases';
 import Nav from './Nav.astro';
 import Footer from './Footer.astro';
@@ -13,7 +13,7 @@ import CaseThumb from './CaseThumb.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ui = CASES_UI[lang];
-const waHref = `https://wa.me/${SITE.whatsapp}`;
+
 ---
 <Nav lang={lang} />
 <main>
@@ -50,7 +50,7 @@ const waHref = `https://wa.me/${SITE.whatsapp}`;
           <button class="btn" type="button" data-modal-open>
             <span>{ui.ctaButton}</span><span class="arr" aria-hidden="true">→</span>
           </button>
-          <a class="btn btn-secondary" href={waHref} target="_blank" rel="noopener">{ui.ctaWhatsapp}</a>
+          <a class="btn btn-secondary" {...waAttrs(Astro.url.pathname, 'final')} target="_blank" rel="noopener">{ui.ctaWhatsapp}</a>
         </div>
       </div>
     </div>

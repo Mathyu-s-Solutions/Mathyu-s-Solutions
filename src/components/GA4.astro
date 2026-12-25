@@ -1,0 +1,63 @@
+---
+/**
+ * Free analytics, loaded only when configured:
+ *  - PUBLIC_GA4_ID           → GA4 measurement ID (G-XXXXXXX). Set it in Vercel → Settings → Environment Variables.
+ *  - PUBLIC_GSC_VERIFICATION → Google Search Console "HTML tag" content value (only if you don't verify by DNS).
+ * GA4 loads after the page is idle, so it does not hurt LCP.
+ * Click tracking: any element with data-track="<event>" data-track-source="<where>"
+ * [data-track-location="<section>"] sends a GA4 event with params cta_source, cta_location,
+ * link_url, page_path and session_campaign (utm_campaign of the landing URL, kept per tab).
+ * Events used: book_call, whatsapp_click, apis_click, form_submit,
+ *   cta_register / cta_whatsapp / cta_sunat_landing (campaign SUNAT 2027, MAT-62).
+ * Blog CTAs (MAT-86/MAT-97): any element with data-cta="<id>" [data-cta-location="<section>"]
+ * and NO data-track sends cta_whatsapp (wa.me links) or cta_click (anything else), with
+ * cta_id = cta_source = the data-cta value. One click = one event (data-track wins if both exist).
+ * Mark book_call, whatsapp_click, cta_register and cta_whatsapp as "key events" in GA4 (Admin → Events),
+ * and register cta_location, cta_source and session_campaign as event-scoped custom dimensions.
+ * Setup guide: docs/medicion-sunat-2027.md
+ * Place <Analytics /> inside <head> in BaseLayout.astro.
+ */
+const GA = import.meta.env.PUBLIC_GA4_ID as string | undefined;
+const GSC = import.meta.env.PUBLIC_GSC_VERIFICATION as string | undefined;
+---
+{GSC && <meta name="google-site-verification" content={GSC} />}
+{GA && (
+  <script is:inline define:vars={{ GA }}>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', GA);
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA;
+      document.head.appendChild(s);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
+    else setTimeout(load, 2000);
+    // Remember the campaign that brought this visit (e.g. utm_campaign=sunat-2027) for the whole tab.
+    var campaign = '';
+    try {
+      campaign = new URLSearchParams(location.search).get('utm_campaign') || sessionStorage.getItem('ms_utm_campaign') || '';
+      if (campaign) sessionStorage.setItem('ms_utm_campaign', campaign);
+    } catch (_) {}
+    document.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-track], [data-cta]') : null;
+      if (!el) return;
+      var href = el.getAttribute('href') || '';
+      var params = { link_url: href, session_campaign: campaign || '(none)', page_path: location.pathname, transport_type: 'beacon' };
+      if (el.hasAttribute('data-track')) {
+        // Landing CTAs (MAT-62): unchanged.
+        params.cta_source = el.getAttribute('data-track-source') || 'unknown';
+        params.cta_location = el.getAttribute('data-track-location') || 'unknown';
+        gtag('event', el.getAttribute('data-track'), params);
+      } else {
+        // Blog CTAs (MAT-86/MAT-97): data-cta="<id>" data-cta-location="<section>".
+        params.cta_id = params.cta_source = el.getAttribute('data-cta') || 'unknown';
+        params.cta_location = el.getAttribute('data-cta-location') || 'unknown';
+        gtag('event', /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) ? 'cta_whatsapp' : 'cta_click', params);
+      }
+    }, { capture: true });
+  </script>
+)}

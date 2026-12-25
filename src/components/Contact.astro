@@ -1,10 +1,10 @@
 ---
+import { waAttrs } from '../data/waCta';
 import { translator, type Lang } from '../i18n/utils';
 import { SITE } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const tt = translator(lang, 'biz');
-const waBase = `https://wa.me/${SITE.whatsapp}`;
 ---
 <section class="block" id="contact">
   <div class="wrap">
@@ -23,7 +23,7 @@ const waBase = `https://wa.me/${SITE.whatsapp}`;
         <p data-i18n="ct.p">{tt('ct.p')}</p>
 
         <div class="contact-list">
-          <a class="row" href={waBase} target="_blank" rel="noopener">
+          <a class="row" {...waAttrs(`/${lang}/`, 'contact-row')} target="_blank" rel="noopener">
             <div class="ico" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
             </div>
@@ -80,13 +80,17 @@ const waBase = `https://wa.me/${SITE.whatsapp}`;
           </select>
         </div>
         <div class="field">
+          <label for="cf-referral">{lang === 'es' ? '¿Alguien te recomendó?' : 'Did someone refer you?'} <small>{lang === 'es' ? '(opcional)' : '(optional)'}</small></label>
+          <input id="cf-referral" name="referral" type="text" autocomplete="off" maxlength="120" placeholder={lang === 'es' ? 'Nombre de quien te recomendó' : 'Name of who referred you'} />
+        </div>
+        <div class="field">
           <label for="cf-msg" data-i18n="ct.fMsg">{tt('ct.fMsg')}</label>
           <textarea id="cf-msg" name="msg" required placeholder="Objetivo, alcance estimado, fechas..."></textarea>
         </div>
         <div class="submit-row">
           <span class="small" data-i18n="ct.fNote">{tt('ct.fNote')}</span>
           <div class="hero-cta">
-            <a class="btn btn-secondary" href={waBase} target="_blank" rel="noopener" data-i18n="ct.whatsapp">{tt('ct.whatsapp')}</a>
+            <a class="btn btn-secondary" {...waAttrs(`/${lang}/`, 'contact-form')} target="_blank" rel="noopener" data-i18n="ct.whatsapp">{tt('ct.whatsapp')}</a>
             <button class="btn" type="submit">
               <span data-i18n="ct.fSend">{tt('ct.fSend')}</span>
               <span class="arr" aria-hidden="true">→</span>

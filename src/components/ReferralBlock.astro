@@ -1,0 +1,81 @@
+---
+// ReferralBlock.astro — bloque "Recomienda y gana horas" (MAT-14, texto v2.1 de MAT-17/MAT-11)
+interface Props { lang?: 'es' | 'en' }
+const { lang = 'es' } = Astro.props;
+const t = {
+  es: {
+    eyebrow: '// Programa de referidos',
+    title: '¿Conoces a alguien que necesita una web, una tienda online o un chatbot?',
+    lead: 'Recomiéndalo. Si firma su proyecto y paga su anticipo, ganas hasta 8 horas de trabajo gratis para mejorar tu propia web o tienda:',
+    tiers: [
+      ['8 h', 'por proyectos desde S/5,500 (tienda online, chatbot con IA o app)'],
+      ['4 h', 'por proyectos desde S/3,500'],
+      ['2 h', 'por proyectos menores o si contrata solo mantenimiento (en ese caso, al pagar su 3.er mes)'],
+    ],
+    bonus: 'Si su proyecto es desde S/5,500, tu recomendado recibe además 1 mes de mantenimiento incluido.',
+    how: 'Solo escríbenos por WhatsApp con su nombre, o pídele que diga de parte de quién viene.',
+    fine: 'Máximo 24 h al año; las horas vencen a los 12 meses y no se canjean por dinero.',
+    cta: 'Recomendar por WhatsApp',
+    wa: 'https://wa.me/51994283802?text=Hola%20Mathyu%2C%20quiero%20recomendar%20a%20alguien',
+  },
+  en: {
+    eyebrow: '// Referral program',
+    title: 'Know someone who needs a website, an online store or a chatbot?',
+    lead: 'Refer them. If they sign their project and pay the deposit, you earn up to 8 hours of free work to improve your own site or store:',
+    tiers: [
+      ['8 h', 'for projects from S/5,500 (≈US$1,500), such as an online store, an AI chatbot or an app'],
+      ['4 h', 'for projects from S/3,500 (≈US$950)'],
+      ['2 h', 'for smaller projects, or if they only sign up for maintenance (once they pay their 3rd month)'],
+    ],
+    bonus: 'For projects from S/5,500, they also get 1 month of maintenance included.',
+    how: 'Just message us on WhatsApp with their name, or ask them to mention who sent them.',
+    fine: "Up to 24 h per year; hours expire after 12 months and can't be exchanged for cash.",
+    cta: 'Refer someone on WhatsApp',
+    wa: 'https://wa.me/51994283802?text=Hi%20Mathyu%2C%20I%27d%20like%20to%20refer%20someone',
+  },
+}[lang];
+---
+<section class="block referral" id="referidos" aria-labelledby="ref-title">
+  <div class="wrap">
+    <div class="referral-card reveal">
+      <div>
+        <span class="eyebrow mono"><span data-i18n="ref.eyebrow">{t.eyebrow}</span></span>
+        <h2 id="ref-title" data-i18n="ref.title">{t.title}</h2>
+        <p data-i18n="ref.lead">{t.lead}</p>
+        <ul class="referral-tiers">
+          {t.tiers.map(([h, d], i) => (
+            <li data-i18n={`ref.tier${i + 1}`}><strong>{h}</strong> {d}</li>
+          ))}
+        </ul>
+        <p data-i18n="ref.bonus">{t.bonus}</p>
+        <p data-i18n="ref.how">{t.how}</p>
+        <p class="referral-fine" data-i18n="ref.fine">{t.fine}</p>
+      </div>
+      <div class="referral-cta">
+        <a class="btn" href={t.wa} target="_blank" rel="noopener" data-cta="referral-whatsapp">
+          <span data-i18n="ref.cta">{t.cta}</span>
+          <span class="arr" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .referral { padding-top: 0; }
+  .referral-card {
+    display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center;
+    background: var(--bg-card); border: 1px solid var(--accent);
+    border-radius: var(--r); padding: 40px;
+  }
+  .referral-card h2 { font-size: clamp(22px, 2.6vw, 32px); margin: 10px 0 14px; }
+  .referral-card p { color: var(--fg-muted); margin: 0 0 12px; max-width: 68ch; line-height: 1.6; }
+  .referral-tiers { margin: 0 0 14px; padding-left: 1.2em; max-width: 68ch; line-height: 1.6; }
+  .referral-tiers li { margin-bottom: 6px; }
+  .referral-tiers strong { color: var(--accent); white-space: nowrap; }
+  .referral-card .referral-fine { font-size: 13px; margin-bottom: 0; }
+  @media (max-width: 760px) {
+    .referral-card { grid-template-columns: 1fr; padding: 28px; }
+    .referral-cta .btn { width: 100%; justify-content: center; }
+  }
+</style>
