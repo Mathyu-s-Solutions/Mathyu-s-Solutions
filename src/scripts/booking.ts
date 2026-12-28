@@ -10,7 +10,6 @@ type Calendly = {
   initInlineWidget(options: {
     url: string;
     parentElement: HTMLElement;
-    prefill?: { customAnswers?: { a1?: string } };
     utm?: Record<string, string>;
   }): void;
 };
@@ -50,13 +49,17 @@ export async function showCalendar(box: HTMLElement, source: string, note = ''):
     const calendly = await loadWidget();
     if (box.dataset.shown !== key) return;
     const url = new URL(box.dataset.url ?? '');
+    const params: string[] = [];
     // On a phone the meeting details push the days off the screen.
-    if (box.clientWidth < 650) url.searchParams.set('hide_event_type_details', '1');
+    if (box.clientWidth < 650) params.push('hide_event_type_details=1');
+    // The note goes in the address because the script's own `prefill` never reaches the form, and
+    // with %20 for spaces because the script reads a "+" as a plus sign.
+    if (note) params.push(`a1=${encodeURIComponent(note)}`);
+    url.search = params.join('&');
     box.replaceChildren();
     calendly.initInlineWidget({
       url: url.href,
       parentElement: box,
-      prefill: note ? { customAnswers: { a1: note } } : {},
       utm: { utmSource: 'web', utmMedium: 'cta', utmCampaign: source, utmContent: document.documentElement.lang },
     });
   } catch (_) {
