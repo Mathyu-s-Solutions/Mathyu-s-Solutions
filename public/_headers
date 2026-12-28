@@ -17,3 +17,7 @@
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
+
+# La dirección de prueba no sale en los buscadores
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
