@@ -1,6 +1,6 @@
 ---
 /**
- * MAT-113 (section id stays "testi" for the agents guide; #clientes/#clients anchor inside) · "04 · Clientes reales" / "04 · Real clients"
+ * MAT-113 (section id stays "testi" for the agents guide; #clientes/#clients anchor inside) · "05 · Clientes reales" / "05 · Real clients"
  * Replaces the old testimonials section. Text-only cards (no logos), each linking
  * to the live site. Self-contained: language comes from the URL (/en/... = English),
  * so it works with or without a `lang` prop. Reuses the site's classes
@@ -11,7 +11,7 @@ const lang = Astro.url.pathname.startsWith('/en') ? 'en' : 'es';
 const copy = {
   es: {
     id: 'clientes',
-    eyebrow: '04 · Clientes reales',
+    eyebrow: '05 · Clientes reales',
     title: 'Negocios reales que ya usan lo que construimos.',
     desc: 'En vez de frases sueltas, preferimos mostrarte proyectos que puedes abrir hoy mismo.',
     visit: 'Abrir sitio',
@@ -24,7 +24,7 @@ const copy = {
   },
   en: {
     id: 'clients',
-    eyebrow: '04 · Real clients',
+    eyebrow: '05 · Real clients',
     title: 'Real businesses already using what we built.',
     desc: "Instead of loose quotes, we'd rather show you projects you can open right now.",
     visit: 'Open site',

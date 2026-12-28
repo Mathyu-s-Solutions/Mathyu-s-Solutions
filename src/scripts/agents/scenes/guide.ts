@@ -44,7 +44,7 @@ const TIPS: Record<'es' | 'en', Record<string, string>> = {
     testi: 'Clientes felices 💬',
     pricing: 'Precios claros, sin sorpresas 🙌',
     faq: '¿Dudas? Aquí las resolvemos',
-    contact: '¡Escríbenos, respondemos rápido! 👋',
+    contact: 'Agenda aquí tu reunión 👋',
   },
   en: {
     demo: 'Pick your business and watch! ✨',
@@ -53,7 +53,7 @@ const TIPS: Record<'es' | 'en', Record<string, string>> = {
     testi: 'Happy clients 💬',
     pricing: 'Clear prices, no surprises 🙌',
     faq: 'Questions? Answers right here',
-    contact: 'Write to us, we reply fast! 👋',
+    contact: 'Book your meeting here 👋',
   },
 };
 

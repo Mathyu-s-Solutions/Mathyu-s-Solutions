@@ -1,6 +1,6 @@
 /**
  * MAT-121: ONE map for every WhatsApp link on the site (MAT-97 + MAT-107 + MAT-109 + MAT-114).
- * Key = `<route>#<slot>`. Slots: hero | final | contact-row | contact-form.
+ * Key = `<route>#<slot>`. Slots: hero | final | contact-row.
  *   Same page can have several links: same message, different data-cta (e.g. /es/desarrollo-web/#hero and #final).
  * - `msg`   = prefilled message approved by the CMO (MAT-16/97, 112, 118). Plain text; waAttrs() encodes it
  *             with encodeURIComponent (byte-identical to the approved hrefs).
@@ -12,7 +12,7 @@
  */
 export const WA_BASE = 'https://wa.me/51994283802';
 
-export type WaSlot = 'hero' | 'final' | 'contact-row' | 'contact-form';
+export type WaSlot = 'hero' | 'final' | 'contact-row';
 export type WaCta = { id: string; location: string; msg: string; label?: string };
 
 // Approved messages, reused so one keyword always arrives with the same text.
@@ -28,9 +28,7 @@ const M = {
 export const WA_CTA: Record<string, WaCta> = {
   // ── Home: Contact section (MAT-109 / MAT-112) ─────────────────────────────
   '/es/#contact-row': { id: 'home-es-contact-wa-row', location: 'home-contact', msg: M.proyectoHome },
-  '/es/#contact-form': { id: 'home-es-form-wa', location: 'home-contact-form', msg: M.proyectoHome },
   '/en/#contact-row': { id: 'home-en-contact-wa-row', location: 'home-contact', msg: M.projectHome },
-  '/en/#contact-form': { id: 'home-en-form-wa', location: 'home-contact-form', msg: M.projectHome },
 
   // ── ES services: hero (MAT-109) + final block (MAT-107, new single button) ─
   '/es/desarrollo-web/#hero': { id: 'svc-hero-wa-tienda', location: 'svc-hero', msg: M.tienda },

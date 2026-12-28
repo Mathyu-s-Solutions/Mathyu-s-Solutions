@@ -2,8 +2,8 @@
 // "Elige tu negocio" — an interactive demo aimed at non-technical visitors.
 // Pick a business type: the 3D agents build that storefront (scenes/shop.ts),
 // a WhatsApp-style phone replays a customer chatting with the AI assistant,
-// and live notifications pop up. The CTA opens the contact modal with the
-// message pre-filled. The HTML ships with the first type fully rendered, so
+// and live notifications pop up. The CTA opens the booking window and sends the
+// choice along with the booking. The HTML ships with the first type fully rendered, so
 // it reads fine without JavaScript or WebGL.
 import type { Lang } from '../i18n/utils';
 import { PLAYGROUND } from '../data/playground';
@@ -15,6 +15,7 @@ const first = copy.types[0];
 const fill = (tpl: string, map: Record<string, string>) =>
   Object.entries(map).reduce((s, [k, v]) => s.replace(`{${k}}`, v), tpl);
 const ctaText = fill(copy.cta, { owner: first.owner });
+const note = (b: typeof first) => fill(copy.prefill, { noun: b.noun, perks: b.perks.map((p) => `• ${p}`).join('\n') });
 ---
 <section class="block play" id="demo" data-play>
   <div class="wrap">
@@ -67,7 +68,7 @@ const ctaText = fill(copy.cta, { owner: first.owner });
       <ul class="play-perks">
         {first.perks.map((p) => <li><span>{p}</span></li>)}
       </ul>
-      <button class="btn play-cta" type="button" data-modal-open>
+      <button class="btn play-cta" type="button" data-modal-open data-book-source="demo" data-book-note={note(first)}>
         <span class="play-cta-label">{ctaText}</span>
         <span class="arr" aria-hidden="true">→</span>
       </button>
@@ -162,6 +163,8 @@ const ctaText = fill(copy.cta, { owner: first.owner });
         perkList.classList.add('swap');
       }
       if (ctaLabel) ctaLabel.textContent = fill(copy.cta, { owner: type.owner });
+      // Goes with the booking (see scripts/booking.ts).
+      if (cta) cta.dataset.bookNote = fill(copy.prefill, { noun: type.noun, perks: type.perks.map((p) => `• ${p}`).join('\n') });
       if (bizName) bizName.textContent = type.sign;
       if (fallback) fallback.textContent = type.emoji;
       if (stage) stage.dataset.biz = type.id;
@@ -183,12 +186,6 @@ const ctaText = fill(copy.cta, { owner: first.owner });
         const t = copy.types.find((x) => x.id === chip.dataset.biz);
         if (t) select(t, true);
       });
-    });
-
-    // Pre-fill the contact modal with what they just picked.
-    cta?.addEventListener('click', () => {
-      const msg = document.getElementById('mf-msg') as HTMLTextAreaElement | null;
-      if (msg) msg.value = fill(copy.prefill, { noun: current.noun, perks: current.perks.map((p) => `• ${p}`).join('\n') });
     });
 
     // Live notifications over the diorama (night ones once the 3D clock says so).

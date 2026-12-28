@@ -2,6 +2,7 @@
 import { waAttrs } from '../data/waCta';
 import { translator, type Lang } from '../i18n/utils';
 import { SITE } from '../data/site';
+import Booking from './Booking.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const tt = translator(lang, 'biz');
@@ -53,51 +54,7 @@ const tt = translator(lang, 'biz');
         </div>
       </div>
 
-      <form class="form" id="contact-form" data-mailto={SITE.email} data-whatsapp={SITE.whatsapp} novalidate>
-        <div class="field">
-          <label for="cf-name" data-i18n="ct.fName">{tt('ct.fName')}</label>
-          <input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="Mathyu Pérez" />
-        </div>
-        <div class="row2">
-          <div class="field">
-            <label for="cf-email" data-i18n="ct.fEmail">{tt('ct.fEmail')}</label>
-            <input id="cf-email" name="email" type="email" required autocomplete="email" placeholder="tu@empresa.com" />
-          </div>
-          <div class="field">
-            <label for="cf-company" data-i18n="ct.fCompany">{tt('ct.fCompany')}</label>
-            <input id="cf-company" name="company" type="text" autocomplete="organization" placeholder="Empresa S.A.C." />
-          </div>
-        </div>
-        <div class="field">
-          <label for="cf-service" data-i18n="ct.fService">{tt('ct.fService')}</label>
-          <select id="cf-service" name="service">
-            <option data-i18n="ct.fOpt1">{tt('ct.fOpt1')}</option>
-            <option data-i18n="ct.fOpt2">{tt('ct.fOpt2')}</option>
-            <option data-i18n="ct.fOpt3">{tt('ct.fOpt3')}</option>
-            <option data-i18n="ct.fOpt4">{tt('ct.fOpt4')}</option>
-            <option data-i18n="ct.fOpt5">{tt('ct.fOpt5')}</option>
-            <option data-i18n="ct.fOpt6">{tt('ct.fOpt6')}</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cf-referral">{lang === 'es' ? '¿Alguien te recomendó?' : 'Did someone refer you?'} <small>{lang === 'es' ? '(opcional)' : '(optional)'}</small></label>
-          <input id="cf-referral" name="referral" type="text" autocomplete="off" maxlength="120" placeholder={lang === 'es' ? 'Nombre de quien te recomendó' : 'Name of who referred you'} />
-        </div>
-        <div class="field">
-          <label for="cf-msg" data-i18n="ct.fMsg">{tt('ct.fMsg')}</label>
-          <textarea id="cf-msg" name="msg" required placeholder="Objetivo, alcance estimado, fechas..."></textarea>
-        </div>
-        <div class="submit-row">
-          <span class="small" data-i18n="ct.fNote">{tt('ct.fNote')}</span>
-          <div class="hero-cta">
-            <a class="btn btn-secondary" {...waAttrs(`/${lang}/`, 'contact-form')} target="_blank" rel="noopener" data-i18n="ct.whatsapp">{tt('ct.whatsapp')}</a>
-            <button class="btn" type="submit">
-              <span data-i18n="ct.fSend">{tt('ct.fSend')}</span>
-              <span class="arr" aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-      </form>
+      <Booking lang={lang} id="contact-calendar" />
     </div>
   </div>
 </section>

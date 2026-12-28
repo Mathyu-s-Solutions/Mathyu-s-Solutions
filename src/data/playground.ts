@@ -17,7 +17,7 @@ export interface BizType {
   label: string;
   /** Name painted on the storefront sign. */
   sign: string;
-  /** "un restaurante" — used in the contact-form prefill. */
+  /** "un restaurante" — used in the note that goes with the booking. */
   noun: string;
   /** "mi restaurante" — used in the call-to-action. */
   owner: string;

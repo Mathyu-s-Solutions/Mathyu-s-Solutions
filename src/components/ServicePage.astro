@@ -32,8 +32,8 @@ const homeHref = `/${lang}/`;
 const waFinal = waCta(Astro.url.pathname, 'final');
 
 const ui = {
-  es: { eyebrow: 'Servicio', includes: 'Qué incluye', ctaTitle: '¿Conversamos sobre tu proyecto?', cta: 'Cotizar', quote: 'Empezar un proyecto', wa: 'Escríbenos por WhatsApp', other: 'Otros servicios', back: '← Todos los servicios', faqEyebrow: 'FAQ', faqTitle: 'Preguntas frecuentes', guides: 'Guías relacionadas' },
-  en: { eyebrow: 'Service', includes: "What's included", ctaTitle: "Let's talk about your project?", cta: 'Get a quote', quote: 'Start a project', wa: 'Message us on WhatsApp', other: 'Other services', back: '← All services', faqEyebrow: 'FAQ', faqTitle: 'Frequently asked questions', guides: 'Related guides' },
+  es: { eyebrow: 'Servicio', includes: 'Qué incluye', ctaTitle: '¿Conversamos sobre tu proyecto?', cta: 'Cotizar', quote: 'Agenda una reunión', wa: 'Escríbenos por WhatsApp', other: 'Otros servicios', back: '← Todos los servicios', faqEyebrow: 'FAQ', faqTitle: 'Preguntas frecuentes', guides: 'Guías relacionadas' },
+  en: { eyebrow: 'Service', includes: "What's included", ctaTitle: "Let's talk about your project?", cta: 'Get a quote', quote: 'Book a meeting', wa: 'Message us on WhatsApp', other: 'Other services', back: '← All services', faqEyebrow: 'FAQ', faqTitle: 'Frequently asked questions', guides: 'Related guides' },
 }[lang];
 ---
 <Nav lang={lang} />
@@ -165,7 +165,7 @@ const ui = {
             <a class="btn" {...waAttrs(Astro.url.pathname, 'final')} target="_blank" rel="noopener"><span>{waFinal.label}</span><span class="arr" aria-hidden="true">→</span></a>
           ) : (
             <Fragment>
-              <button class="btn" type="button" data-modal-open><span>{ui.cta}</span><span class="arr" aria-hidden="true">→</span></button>
+              <button class="btn" type="button" data-modal-open><span>{ui.quote}</span><span class="arr" aria-hidden="true">→</span></button>
               <a class="btn btn-secondary" href={`${homeHref}#contact`}>{tt('nav.contact')}</a>
             </Fragment>
           )}

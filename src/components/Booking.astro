@@ -1,0 +1,32 @@
+---
+/** The Calendly calendar, used by the contact section and the booking window. */
+import { CALENDLY_URL } from '../data/cta';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const t = {
+  es: {
+    loading: 'Cargando el calendario…',
+    failed: 'El calendario no cargó aquí. Ábrelo con el enlace de abajo.',
+    open: 'Abrir el calendario en otra pestaña',
+    referral: '¿Alguien te recomendó? Escribe su nombre en los comentarios al reservar.',
+  },
+  en: {
+    loading: 'Loading the calendar…',
+    failed: 'The calendar did not load here. Open it with the link below.',
+    open: 'Open the calendar in a new tab',
+    referral: 'Did someone refer you? Add their name in the comments when you book.',
+  },
+}[lang];
+---
+<div class="booking">
+  <div class="booking-cal" id={id} data-url={CALENDLY_URL}>
+    <p class="booking-msg booking-loading">{t.loading}</p>
+    <p class="booking-msg booking-failed" role="status">{t.failed}</p>
+  </div>
+  <p class="booking-foot">
+    <span>{t.referral}</span>
+    <a href={CALENDLY_URL} target="_blank" rel="noopener">{t.open} ↗</a>
+  </p>
+</div>

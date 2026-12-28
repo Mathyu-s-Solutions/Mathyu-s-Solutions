@@ -25,14 +25,14 @@ const { lang } = Astro.props;
 <Nav lang={lang} />
 <main>
   <Hero lang={lang} />
+  <Pricing lang={lang} />
+  <PricingSolutions lang={lang} />
   <Playground lang={lang} />
   <Services lang={lang} />
   <Process lang={lang} />
   <Cases lang={lang} />
   <RealClients />
   <WhoBuilds />
-  <Pricing lang={lang} />
-  <PricingSolutions lang={lang} />
   <ReferralBlock lang={lang} />
   <Faq lang={lang} />
   <Contact lang={lang} />
@@ -40,11 +40,12 @@ const { lang } = Astro.props;
 <!-- Agents strolling along the top edge of the footer (3D, decorative). -->
 <div class="parade" data-agents="parade" aria-hidden="true"></div>
 <Footer lang={lang} />
-<!-- Scroll companion: walks while you scroll; click → contact modal. -->
+<!-- Scroll companion: walks while you scroll; click → booking window. -->
 <button
   class="agent-guide"
   type="button"
   data-modal-open
+  data-book-source="guide"
   aria-label={lang === 'es' ? 'Hablemos de tu proyecto' : "Let's talk about your project"}
 >
   <span class="agent-guide-bubble" aria-hidden="true">{lang === 'es' ? '¿Hablamos? 👋' : "Let's talk 👋"}</span>

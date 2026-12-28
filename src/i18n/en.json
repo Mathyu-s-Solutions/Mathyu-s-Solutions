@@ -1,17 +1,17 @@
 {
   "tech": {
-    "nav": { "services": "Services", "process": "Process", "cases": "Cases", "pricing": "Plans", "contact": "Contact", "cta": "Get a quote" },
+    "nav": { "services": "Services", "process": "Process", "cases": "Cases", "pricing": "Plans", "contact": "Contact", "cta": "Book a meeting" },
     "aud": { "biz": "Business", "tech": "Technical" },
     "hero": {
       "eyebrow": "Software consultancy · Lima, Peru",
       "h1a": "We build", "h1b": "serious software", "h1c": "for teams that ship fast.",
       "lead": "Web, mobile (iOS & Android) and AI with DevOps baked in and deployment on AWS, Azure or GCP. From idea to product, with maintainable code and real metrics.",
-      "cta1": "Start a project", "cta2": "See services",
+      "cta1": "Book a meeting", "cta2": "See prices",
       "m1": "Years of experience", "m2n": "3", "m2": "Clouds supported", "m3": "Core stacks", "m4": "Monitoring & support"
     },
     "trust": { "label": "// Stack & cloud" },
     "svc": {
-      "eyebrow": "01 · Services", "title": "Five practices. One team. One contract.",
+      "eyebrow": "02 · Services", "title": "Five practices. One team. One contract.",
       "desc": "We cover the full cycle: digital product, native mobile, AI capabilities, infrastructure and continuous operation. No middlemen.",
       "tab1": "Web Apps", "tab2": "Mobile · iOS & Android", "tab3": "AI Applications", "tab4": "DevOps & SRE", "tab5": "Cloud Engineering",
       "stackLabel": "Typical stack",
@@ -47,7 +47,7 @@
       }
     },
     "proc": {
-      "eyebrow": "02 · Process", "title": "From brief to production, drama-free.",
+      "eyebrow": "03 · Process", "title": "From brief to production, drama-free.",
       "desc": "A measurable process: five phases with clear deliverables, focused meetings and shippable code from week one.",
       "n1": "01 / DISCOVER", "n2": "02 / DESIGN", "n3": "03 / BUILD", "n4": "04 / SHIP", "n5": "05 / OPERATE",
       "s1h": "Technical discovery", "s1p": "We map goal, users and constraints. Architecture doc and phased plan.",
@@ -57,7 +57,7 @@
       "s5h": "Operate", "s5p": "SLOs, 24/7 monitoring, cost optimization and continuous evolution roadmap."
     },
     "case": {
-      "eyebrow": "03 · Case studies", "title": "Real products. Real users.",
+      "eyebrow": "04 · Case studies", "title": "Real products. Real users.",
       "desc": "A small selection of projects we've shipped: a streetwear ecommerce in Peru, our own API platform for ecommerce, a circular-economy platform, two bilingual sites in Italy, and a native iOS app on the App Store.",
       "b1": "Sustainability · Web", "b2": "Tourism · Web · IT/EN", "b3": "Productivity · iOS", "b4": "Fashion · Ecommerce", "b5": "Food · Web · IT/EN", "b6": "SaaS · APIs",
       "c1p": "Web platform for a circular-economy company: construction waste management and eco-materials in Peru.",
@@ -68,24 +68,21 @@
       "c6p": "Our API platform for ecommerce in Peru: Shalom and Olva shipment tracking and SUNAT e-invoicing, with API keys, quotas and a usage dashboard."
     },
     "price": {
-      "eyebrow": "06 · Plans", "title": "Clear collaboration models.",
+      "eyebrow": "01 · Plans", "title": "Clear collaboration models.",
       "desc": "We work fixed-scope, dedicated team or retainer. No hidden fees, with full visibility over effort.",
       "from": "from", "month": "/ mo", "custom": "Custom", "badge": "MOST CHOSEN",
       "p1h": "Launchpad", "p1t": "Fixed scope project", "p1d": "Market-ready web or mobile MVP, with baseline DevOps and cloud deploy.",
-      "p1f1": "1 product · web or mobile", "p1f2": "Design + dev + deploy", "p1f3": "CI/CD and cloud included", "p1f4": "Delivered in 6–10 weeks", "p1c": "Request proposal",
+      "p1f1": "1 product · web or mobile", "p1f2": "Design + dev + deploy", "p1f3": "CI/CD and cloud included", "p1f4": "Delivered in 6–10 weeks", "p1c": "Book a meeting",
       "p2h": "Scale", "p2t": "Dedicated team", "p2d": "I lead your product every month and bring in the team your project needs: product + dev + DevOps + AI if needed.",
-      "p2f1": "I lead your project and bring in trusted specialists from my network when the scope calls for it", "p2f2": "Sprints, demos and weekly metrics", "p2f3": "Mobile + web + AI + cloud", "p2f4": "3-month minimum commitment", "p2c": "Reserve a slot",
+      "p2f1": "I lead your project and bring in trusted specialists from my network when the scope calls for it", "p2f2": "Sprints, demos and weekly metrics", "p2f3": "Mobile + web + AI + cloud", "p2f4": "3-month minimum commitment", "p2c": "Book a meeting",
       "p3h": "Enterprise", "p3t": "Retainer & SRE", "p3d": "Continuous operation and evolution of critical platforms, with SLOs, on-call and FinOps.",
-      "p3f1": "Per-service SLOs and SLAs", "p3f2": "24/7 on-call and support", "p3f3": "Multi-cloud FinOps", "p3f4": "Quarterly joint roadmap", "p3c": "Talk to a partner"
+      "p3f1": "Per-service SLOs and SLAs", "p3f2": "24/7 on-call and support", "p3f3": "Multi-cloud FinOps", "p3f4": "Quarterly joint roadmap", "p3c": "Book a meeting"
     },
     "ct": {
-      "eyebrow": "08 · Contact", "title": "Tell us about your project.",
-      "desc": "We reply in under 24 business hours with an honest first read on scope, time and cost.",
-      "info": "// Direct contact", "h": "Let's talk, no middlemen.", "p": "Write, call or schedule a meeting. We work remote, based in Lima — Peru.",
-      "lblPhone": "Phone · WhatsApp", "lblMail": "Email", "lblRuc": "RUC",
-      "fName": "Your name", "fEmail": "Email", "fCompany": "Company", "fService": "Service",
-      "fOpt1": "Web application", "fOpt2": "Mobile app (iOS / Android)", "fOpt3": "AI solution", "fOpt4": "DevOps / SRE", "fOpt5": "Cloud (AWS · Azure · GCP)", "fOpt6": "Not sure · I need advice",
-      "fMsg": "Tell us about your project", "fNote": "We reply in < 24 business hours", "fSend": "Send message", "whatsapp": "Message us on WhatsApp"
+      "eyebrow": "08 · Contact", "title": "Book a meeting.",
+      "desc": "Pick a day and time. In the meeting we give you an honest first read on scope, time and cost.",
+      "info": "// Direct contact", "h": "Let's talk, no middlemen.", "p": "Prefer to write? We reply on WhatsApp or email in under 24 business hours. We work remote from Lima, Peru.",
+      "lblPhone": "Phone · WhatsApp", "lblMail": "Email", "lblRuc": "RUC"
     },
     "foot": {
       "blurb": "Software consultancy · web, mobile, AI and cloud. We build serious products for teams that ship fast.",
@@ -94,19 +91,18 @@
       "s3": "Contact", "rights": "All rights reserved"
     },
     "mod": {
-      "eyebrow": "// Quick quote", "h": "Let's start your project.", "p": "Leave your info and a technical partner reaches out in under 24 business hours.",
-      "brief": "Short brief", "send": "Send & schedule call"
+      "eyebrow": "// Book a meeting", "h": "Pick a day and time.", "p": "It is a video call, and the confirmation goes to your email."
     }
   },
 
   "biz": {
-    "nav": { "services": "Services", "process": "How we work", "cases": "Projects", "pricing": "Pricing", "contact": "Contact", "cta": "Get a quote" },
+    "nav": { "services": "Services", "process": "How we work", "cases": "Projects", "pricing": "Pricing", "contact": "Contact", "cta": "Book a meeting" },
     "aud": { "biz": "Business", "tech": "Technical" },
     "hero": {
       "eyebrow": "Software to grow your business · Lima, Peru",
       "h1a": "We build", "h1b": "the software", "h1c": "your business needs to grow.",
       "lead": "Websites, online stores, mobile apps and AI automation. We walk with you from idea to the day your customers are already using it.",
-      "cta1": "Let's talk about your project", "cta2": "See what we do",
+      "cta1": "Book a meeting", "cta2": "See prices",
       "m1": "Years helping businesses", "m2n": "8", "m2": "Industries we serve", "m3": "Types of solutions", "m4": "Ongoing support"
     },
     "trust": { "label": "// Stack & cloud" },
@@ -124,7 +120,7 @@
       "p1": "years", "p2": "typical weeks", "p3": "Ongoing support"
     },
     "svc": {
-      "eyebrow": "01 · What we do", "title": "Five solutions to grow your business.",
+      "eyebrow": "02 · What we do", "title": "Five solutions to grow your business.",
       "desc": "We're with you start to finish: idea, design, build, launch and support. No middlemen and no fine print.",
       "tab1": "Websites & online stores", "tab2": "Mobile apps", "tab3": "AI automation", "tab4": "Maintenance & support", "tab5": "Your business on the cloud",
       "stackLabel": "What's included",
@@ -165,7 +161,7 @@
       }
     },
     "proc": {
-      "eyebrow": "02 · How we work", "title": "A simple process, no technical knots.",
+      "eyebrow": "03 · How we work", "title": "A simple process, no technical knots.",
       "desc": "Five clear steps. You choose how involved to be and we handle the technical side.",
       "n1": "01 / WE LISTEN", "n2": "02 / WE DESIGN", "n3": "03 / WE BUILD", "n4": "04 / WE LAUNCH", "n5": "05 / WE SUPPORT",
       "s1h": "We listen", "s1p": "We talk about your business, your customers and what you want to achieve. You get a clear proposal with timeline and cost.",
@@ -175,7 +171,7 @@
       "s5h": "We support", "s5p": "We provide support, updates and improvements. If something breaks, we fix it fast."
     },
     "case": {
-      "eyebrow": "03 · Projects", "title": "Real products people use.",
+      "eyebrow": "04 · Projects", "title": "Real products people use.",
       "desc": "A small sample of projects we've launched: a streetwear online store in Peru, our API platform for online stores, a circular-economy company website, two bilingual websites in Italy, and an iPhone app on the App Store.",
       "b1": "Sustainability · Web", "b2": "Tourism · Web · IT/EN", "b3": "Productivity · iPhone", "b4": "Fashion · Online store", "b5": "Food · Web · IT/EN", "b6": "Ecommerce · APIs",
       "c1p": "Website for a circular-economy company: construction waste management and eco-materials in Peru.",
@@ -186,24 +182,21 @@
       "c6p": "Our platform for online stores in Peru: Shalom and Olva shipment tracking and e-invoicing, under one account with Yape or Plin payments."
     },
     "price": {
-      "eyebrow": "06 · Pricing", "title": "Three ways to work together.",
+      "eyebrow": "01 · Pricing", "title": "Three ways to work together.",
       "desc": "Fixed-scope project, dedicated team or monthly support. No hidden costs and everything talked through up front.",
       "from": "from", "month": "/ mo", "custom": "Custom", "badge": "MOST CHOSEN",
       "p1h": "Start", "p1t": "Fixed-scope project", "p1d": "Your first website or app, ready to use and grow with your business.",
-      "p1f1": "1 web or mobile app", "p1f2": "Design + build + publishing", "p1f3": "Cloud hosting included", "p1f4": "Delivered in 4–8 weeks", "p1c": "Request a proposal",
+      "p1f1": "1 web or mobile app", "p1f2": "Design + build + publishing", "p1f3": "Cloud hosting included", "p1f4": "Delivered in 4–8 weeks", "p1c": "Book a meeting",
       "p2h": "Growth", "p2t": "Team made to measure", "p2d": "I work with you every month to build and improve your platform, with the team your project needs.",
-      "p2f1": "I lead your project and bring in trusted specialists from my network when the scope calls for it", "p2f2": "Meetings and progress every week", "p2f3": "Web + app + AI if you need", "p2f4": "3-month minimum commitment", "p2c": "Reserve a slot",
+      "p2f1": "I lead your project and bring in trusted specialists from my network when the scope calls for it", "p2f2": "Meetings and progress every week", "p2f3": "Web + app + AI if you need", "p2f4": "3-month minimum commitment", "p2c": "Book a meeting",
       "p3h": "Enterprise", "p3t": "Ongoing support", "p3d": "Continuous maintenance and improvements for your platform, with support whenever you need it.",
-      "p3f1": "Priority support", "p3f2": "Help when you need it", "p3f3": "Improvements and new features", "p3f4": "Clear monthly reports", "p3c": "Talk to us"
+      "p3f1": "Priority support", "p3f2": "Help when you need it", "p3f3": "Improvements and new features", "p3f4": "Clear monthly reports", "p3c": "Book a meeting"
     },
     "ct": {
-      "eyebrow": "08 · Contact", "title": "Tell us about your business.",
-      "desc": "We reply in less than 24 business hours with an honest first read on what you need, how long it takes and how much it costs.",
-      "info": "// Let's talk", "h": "Let's talk, no middlemen.", "p": "Write, call or schedule a meeting. We work remote from Lima — Peru.",
-      "lblPhone": "Phone · WhatsApp", "lblMail": "Email", "lblRuc": "Tax ID",
-      "fName": "Your name", "fEmail": "Email", "fCompany": "Your business", "fService": "What do you need?",
-      "fOpt1": "Website or online store", "fOpt2": "Mobile app", "fOpt3": "AI automation", "fOpt4": "Maintenance & support", "fOpt5": "Move my business to the cloud", "fOpt6": "Not sure · I need advice",
-      "fMsg": "Tell us about your project", "fNote": "We reply in < 24 business hours", "fSend": "Send message", "whatsapp": "Message us on WhatsApp"
+      "eyebrow": "08 · Contact", "title": "Book a meeting.",
+      "desc": "Pick the day and time that work for you. In the meeting we go over what you need, how long it takes and how much it costs.",
+      "info": "// Let's talk", "h": "Let's talk, no middlemen.", "p": "Prefer to write? We reply on WhatsApp or email in under 24 business hours. We work remote from Lima, Peru.",
+      "lblPhone": "Phone · WhatsApp", "lblMail": "Email", "lblRuc": "Tax ID"
     },
     "foot": {
       "blurb": "Custom software for your business. Websites, apps, AI automation and ongoing support.",
@@ -212,8 +205,7 @@
       "s3": "Contact", "rights": "All rights reserved"
     },
     "mod": {
-      "eyebrow": "// Quick quote", "h": "Let's start your project.", "p": "Leave your info and we'll reach out in less than 24 business hours.",
-      "brief": "Tell us briefly", "send": "Send and schedule meeting"
+      "eyebrow": "// Book a meeting", "h": "Pick a day and time.", "p": "It is a video call, and the confirmation goes to your email."
     }
   }
 }

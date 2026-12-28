@@ -59,8 +59,8 @@ export const BLOG_UI = {
     backToBlog: '← Todos los artículos',
     ctaTitle: '¿Tienes un proyecto en mente?',
     ctaText:
-      'Cuéntanos qué necesitas y te enviamos alcance, plazos y precio en menos de 24 horas hábiles.',
-    ctaButton: 'Pedir cotización',
+      'Agenda una reunión o escríbenos, y te enviamos alcance, plazos y precio.',
+    ctaButton: 'Agendar reunión',
     ctaWhatsapp: 'Escríbenos por WhatsApp',
     home: 'Inicio',
     toc: 'Contenido',
@@ -84,8 +84,8 @@ export const BLOG_UI = {
     backToBlog: '← All articles',
     ctaTitle: 'Have a project in mind?',
     ctaText:
-      'Tell us what you need and we will send scope, timeline and price within one business day.',
-    ctaButton: 'Get a quote',
+      'Book a meeting or message us, and we will send you scope, timeline and price.',
+    ctaButton: 'Book a meeting',
     ctaWhatsapp: 'Message us on WhatsApp',
     home: 'Home',
     toc: 'Contents',

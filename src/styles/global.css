@@ -107,6 +107,7 @@ html.lenis, html.lenis body { height: auto; }
   cursor: pointer;
   transition: border-color .15s, background .15s;
 }
+.nav .nav-book { display: none; }
 .nav-toggle:hover { border-color: var(--line-strong); background: var(--bg-elev); }
 .nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after {
   content: ""; display: block;
@@ -219,6 +220,7 @@ html.lenis, html.lenis body { height: auto; }
   margin: 0 0 32px;
 }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-cta .from { color: var(--fg-dim); font-weight: 500; }
 .hero-meta { margin-top: 36px; display: flex; gap: 32px; flex-wrap: wrap; }
 .hero-meta .m { display: flex; flex-direction: column; gap: 2px; }
 .hero-meta .m b { font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
@@ -505,7 +507,7 @@ section.block { padding: 110px 0; border-top: 1px solid var(--line); position: r
 
 /* ---------- CONTACT ---------- */
 .contact-wrap {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+  display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
   background: var(--bg-card);
   border: 1px solid var(--line);
   border-radius: var(--r);
@@ -522,25 +524,15 @@ section.block { padding: 110px 0; border-top: 1px solid var(--line); position: r
 .contact-list .row .ico { width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--bg-card); border: 1px solid var(--line); display: grid; place-items: center; color: var(--accent); flex-shrink: 0; }
 .contact-list .row .ico svg { width: 16px; height: 16px; }
 
-.form { padding: 48px; display: flex; flex-direction: column; gap: 16px; }
-.form label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fg-muted); margin-bottom: 6px; display: block; }
-.form .field { display: flex; flex-direction: column; }
-.form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.form input, .form textarea, .form select {
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 12px 14px;
-  color: var(--fg);
-  font-family: inherit;
-  font-size: 14.5px;
-  transition: border-color .15s, background .15s;
-  resize: vertical;
-}
-.form input:focus, .form textarea:focus, .form select:focus { outline: none; border-color: var(--accent); background: var(--bg-card); }
-.form textarea { min-height: 110px; }
-.form .submit-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 12px; flex-wrap: wrap; }
-.form .small { font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); }
+/* Calendly's calendar (Booking.astro): its script fills .booking-cal with an iframe */
+.booking { display: flex; flex-direction: column; min-width: 0; }
+.booking-cal { position: relative; flex: 1; min-height: 700px; min-width: 0; background: #fff; }
+.booking-cal iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.booking .booking-msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 28px; text-align: center; color: #4a4a4a; }
+.booking .booking-failed, .booking-cal.failed .booking-loading { display: none; }
+.booking-cal.failed .booking-failed { display: grid; }
+.booking .booking-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin: 0; padding: 16px 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg-dim); }
+.booking-foot a { color: var(--fg); }
 
 /* ---------- FOOTER ---------- */
 footer.foot { border-top: 1px solid var(--line); padding: 56px 0 32px; }
@@ -582,6 +574,23 @@ footer.foot { border-top: 1px solid var(--line); padding: 56px 0 32px; }
   display: grid; place-items: center;
 }
 .modal .close:hover { color: var(--fg); border-color: var(--line-strong); }
+
+/* Booking window: tall enough for Calendly's calendar, whole screen on phones */
+.booking-modal { max-width: 1000px; height: min(860px, 100%); display: flex; flex-direction: column; padding: 28px 0 0; overflow: hidden; }
+.booking-modal > :is(.eyebrow, h2, p) { margin-inline: 32px; }
+.booking-modal h2 { font-family: var(--font-display); font-size: 28px; margin-block: 8px 4px; letter-spacing: -0.02em; }
+.booking-modal > p { margin-block: 0 18px; }
+.booking-modal .booking { flex: 1; min-height: 0; border-top: 1px solid var(--line); }
+.booking-modal .booking-cal { min-height: 0; }
+@media (max-width: 620px) {
+  .modal-bg { padding: 0; }
+  .booking-modal { height: 100%; border: 0; border-radius: 0; padding-top: 16px; }
+  .booking-modal > .eyebrow { display: none; }
+  .booking-modal > :is(.eyebrow, h2, p) { margin-inline: 20px; }
+  .booking-modal h2 { font-size: 22px; margin-top: 0; }
+  .booking-modal > p { margin-bottom: 12px; }
+  .booking-modal .booking .booking-foot { padding: 10px 20px; font-size: 12.5px; }
+}
 
 /* ---------- AUDIENCE TOGGLE ---------- */
 .aud-toggle {
@@ -1453,14 +1462,16 @@ html.js .parade { height: 160px; margin-top: 12px; }
   .process { grid-template-columns: repeat(2, 1fr); }
   .proc-step { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .cases, .testi, .pricing { grid-template-columns: 1fr; }
-  .contact-wrap { grid-template-columns: 1fr; }
-  .contact-info { border-right: none; border-bottom: 1px solid var(--line); }
+  .contact-wrap { grid-template-columns: minmax(0, 1fr); }
+  .contact-info { border-right: none; border-top: 1px solid var(--line); }
+  .contact-wrap .booking { order: -1; } /* the calendar first, then phone and email */
   .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
 
   /* Mobile nav: bar keeps only brand + hamburger; everything else
      collapses into a dropdown panel toggled by the hamburger. */
   .nav-inner { justify-content: space-between; }
   .nav-toggle { display: inline-flex; }
+  .nav .nav-book { display: inline-flex; margin-left: auto; padding: 9px 16px; font-size: 13.5px; }
   .nav-collapse {
     position: absolute;
     top: 100%; left: 0; right: 0;
@@ -1494,12 +1505,9 @@ html.js .parade { height: 160px; margin-top: 12px; }
   .foot-grid { grid-template-columns: 1fr; }
   .post-card > a { padding: 24px 22px; }
   .prose { font-size: 16px; }
-  .contact-info, .form { padding: 28px; }
+  .contact-info { padding: 28px; }
   .hero { padding: 60px 0 40px; }
   section.block { padding: 70px 0; }
-
-  /* Stack two-column form rows on small screens */
-  .form .row2 { grid-template-columns: 1fr; }
 
   /* Service-page feature list stacks to one column */
   .svc-feat-grid { grid-template-columns: 1fr !important; }
@@ -1510,6 +1518,10 @@ html.js .parade { height: 160px; margin-top: 12px; }
   .stage-overlay { position: relative; width: 100%; margin-top: -36px; }
   .agent-tag { font-size: 9.5px; padding: 2px 7px 2px 6px; }
   html.js .parade { height: 112px; }
+}
+@media (max-width: 480px) {
+  .nav-inner { gap: 10px; }
+  .brand-name .dim { display: none; }
 }
 @media (max-width: 380px) {
   .wrap { padding: 0 18px; }

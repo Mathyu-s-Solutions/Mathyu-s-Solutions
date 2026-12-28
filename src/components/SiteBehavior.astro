@@ -9,6 +9,8 @@ const techDict = audienceDict(lang, 'tech');
 <script type="application/json" id="ms-i18n-tech" is:inline set:html={JSON.stringify(techDict)}></script>
 
 <script>
+  import { loadWidget, showCalendar } from '../scripts/booking';
+
   const root = document.documentElement;
 
   // Let the browser paint the interaction's visual feedback before running
@@ -146,16 +148,20 @@ const techDict = audienceDict(lang, 'tech');
     });
   });
 
-  // ---------- modal ----------
+  // ---------- booking window ----------
   const modal = document.getElementById('ms-modal');
+  const modalCal = document.getElementById('modal-calendar');
   let lastFocus: HTMLElement | null = null;
-  function openModal() {
+  function openModal(e: Event) {
     if (!modal) return;
+    const { bookSource, bookNote } = (e.currentTarget as HTMLElement).dataset;
     lastFocus = document.activeElement as HTMLElement | null;
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    modal.querySelector<HTMLElement>('input, textarea, button')?.focus();
+    modal.querySelector<HTMLElement>('button')?.focus();
+    // Without a source of its own, the button is told apart by its page.
+    if (modalCal) showCalendar(modalCal, bookSource ?? location.pathname, bookNote);
   }
   function closeModal() {
     if (!modal) return;
@@ -164,7 +170,11 @@ const techDict = audienceDict(lang, 'tech');
     document.body.style.overflow = '';
     lastFocus?.focus();
   }
-  document.querySelectorAll('[data-modal-open]').forEach((b) => b.addEventListener('click', openModal));
+  document.querySelectorAll('[data-modal-open]').forEach((b) => {
+    b.addEventListener('click', openModal);
+    // A head start while the finger or the pointer is still on the button.
+    b.addEventListener('pointerenter', () => { loadWidget().catch(() => { /* the click tries again */ }); }, { once: true });
+  });
   document.querySelectorAll('[data-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
   modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => {
@@ -180,54 +190,16 @@ const techDict = audienceDict(lang, 'tech');
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  // ---------- mailto forms ----------
-  const LANG = root.getAttribute('lang') || 'es';
-  function field(form: HTMLFormElement, name: string): string {
-    const el = form.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name="' + name + '"]');
-    return el ? el.value.trim() : '';
+  // ---------- calendar in the contact section ----------
+  // Asked for a little before it comes into view, so it is there on arrival.
+  const contactCal = document.getElementById('contact-calendar');
+  if (contactCal) {
+    new IntersectionObserver((entries, io) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      showCalendar(contactCal, 'contact');
+    }, { rootMargin: '600px' }).observe(contactCal);
   }
-  function buildMailto(form: HTMLFormElement): string {
-    const to = form.dataset.mailto ?? '';
-    const name = field(form, 'name');
-    const email = field(form, 'email');
-    const company = field(form, 'company');
-    const service = field(form, 'service');
-    const msg = field(form, 'msg');
-    const referral = field(form, 'referral'); // MAT-14
-    const subject = (referral ? (LANG === 'es' ? '[Referido] ' : '[Referral] ') : '') +
-      (LANG === 'es' ? 'Nuevo proyecto — ' : 'New project — ') + (name || email || 'Web');
-    const lines: string[] = [];
-    if (name) lines.push((LANG === 'es' ? 'Nombre: ' : 'Name: ') + name);
-    if (email) lines.push('Email: ' + email);
-    if (company) lines.push((LANG === 'es' ? 'Empresa: ' : 'Company: ') + company);
-    if (service) lines.push((LANG === 'es' ? 'Servicio: ' : 'Service: ') + service);
-    if (referral) lines.push((LANG === 'es' ? 'Recomendado por: ' : 'Referred by: ') + referral);
-    if (msg) { lines.push(''); lines.push(msg); }
-    return 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-  }
-  function wireForm(form: HTMLFormElement | null) {
-    if (!form) return;
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
-      const span = btn?.querySelector('span');
-      const original = span?.textContent ?? '';
-      const href = buildMailto(form);
-      // Paint the feedback first, then hand off to the OS mail client:
-      // navigating to mailto: synchronously can freeze the tab for seconds
-      // while the mail app launches, which tanks INP for this click.
-      if (span) span.textContent = LANG === 'es' ? '✓ Abriendo tu correo…' : '✓ Opening your email…';
-      afterPaint(() => { window.location.href = href; });
-      setTimeout(() => {
-        if (span) span.textContent = original;
-        form.reset();
-        if (form.id === 'modal-form') closeModal();
-      }, 2500);
-    });
-  }
-  wireForm(document.getElementById('contact-form') as HTMLFormElement | null);
-  wireForm(document.getElementById('modal-form') as HTMLFormElement | null);
 
   // Scroll reveals live in Motion.astro (GSAP ScrollTrigger + Lenis).
 </script>
