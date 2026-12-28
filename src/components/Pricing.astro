@@ -69,7 +69,7 @@ const note = {
             ))}
           </ul>
           <div class="cta">
-            <button class={p.ctaClass} type="button" data-modal-open data-book-source={`plan-${p.id}`} data-book-note={`${lang === 'es' ? 'Me interesa el plan' : 'I am interested in the plan'} ${tt(p.h)}`}>
+            <button class={p.ctaClass} type="button" data-modal-open data-book-source={`plan-${p.id}`} data-book-note={lang === 'es' ? `Me interesa el plan ${tt(p.h)}` : `I am interested in the ${tt(p.h)} plan`}>
               <span data-i18n={p.cta}>{tt(p.cta)}</span>
               <span class="arr" aria-hidden="true">→</span>
             </button>
