@@ -8,6 +8,9 @@ node_modules/
 # vercel
 .vercel/
 
+# cloudflare
+.wrangler/
+
 # logs & env
 *.log
 .env

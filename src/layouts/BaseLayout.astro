@@ -58,6 +58,9 @@ interface Props {
   extraJsonLd?: Record<string, unknown>[];
 }
 
+// Las métricas de Vercel solo existen cuando el sitio se compila allá.
+const onVercel = Boolean(process.env.VERCEL);
+
 const {
   title,
   description,
@@ -410,7 +413,7 @@ const graph = {
   <body>
     <a href="#top" class="visually-hidden">Skip to content</a>
     <slot />
-    <Analytics />
-    <SpeedInsights />
+    {onVercel && <Analytics />}
+    {onVercel && <SpeedInsights />}
   </body>
 </html>

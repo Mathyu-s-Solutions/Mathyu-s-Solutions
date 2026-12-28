@@ -81,13 +81,12 @@ Open Graph + Twitter Card con imagen 1200×630 · JSON-LD `Organization` + `Prof
 `sitemap-index.xml` con alternates · `robots.txt` · fuentes self-hosted (`font-display: swap`) ·
 CSS crítico inline · reduced-motion.
 
-## Deploy en Vercel
-El sitio es estático; Vercel detecta Astro automáticamente:
-1. Importa el repo en Vercel (Framework preset: **Astro**).
-2. Build command: `pnpm build` · Output dir: `dist` · Install: `pnpm install` (auto).
-3. Asigna el dominio `mathyusolutions.com`.
+## Deploy en Cloudflare Workers
+El sitio es estático; `wrangler.jsonc` publica `dist/` como el Worker `mathyu-solutions-web`:
+1. Build command: `pnpm build` · Deploy command: `pnpm exec wrangler deploy`.
+2. Redirecciones en `public/_redirects` y cabeceras en `public/_headers` (`vercel.json` es lo mismo para Vercel).
 
 No se necesita adapter ni variables de entorno. Si cambias el dominio, actualiza `site`
 en `astro.config.mjs` y las URLs en `src/data/site.ts`.
 
-> Alternativas: el mismo `dist/` sirve en Cloudflare Pages, Netlify o GitHub Pages sin cambios.
+> Alternativas: el mismo `dist/` sirve en Vercel, Netlify o GitHub Pages sin cambios.

@@ -1,0 +1,15 @@
+{
+  // mathyusolutions.com en Cloudflare Workers: solo archivos estáticos (dist/), sin código.
+  // Redirecciones y cabeceras: public/_redirects y public/_headers (lo que hacía vercel.json).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mathyu-solutions-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // `/es/apis` pasa a `/es/apis/`, como `trailingSlash: true` en Vercel.
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}
