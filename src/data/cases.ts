@@ -382,8 +382,8 @@ export const CASES: CaseStudy[] = [
   {
     id: "selvatici",
     name: "I Selvatici",
-    urlLabel: "selvatici.vercel.app",
-    href: "https://selvatici.vercel.app/en",
+    urlLabel: "selvatici.mathyusolutions.com",
+    href: "https://selvatici.mathyusolutions.com/en",
     badgeKey: "case.b5",
     descKey: "case.c5p",
     tags: ["Next.js", "i18n", "SEO", "Web"],

@@ -465,7 +465,7 @@ proyectos_publicos:
   - { nombre: Calarmi, url: "https://calarmi.mathyusolutions.com/", tipo: ios }
   - { nombre: Twenty, url: "https://www.twentymoda.com/", tipo: ecommerce }
   - { nombre: Mathyu's APIs, url: "https://apis.mathyusolutions.com/", tipo: saas }
-  - { nombre: I Selvatici, url: "https://selvatici.vercel.app/en", tipo: web }
+  - { nombre: I Selvatici, url: "https://selvatici.mathyusolutions.com/en", tipo: web }
 ```
 
 ---
