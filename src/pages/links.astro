@@ -10,9 +10,9 @@ import { PRODUCTS } from '../data/products';
 import { CASES } from '../data/cases';
 
 const lang = 'es' as const;
-const title = "Links — Mathyu's Solutions: APIs de Shalom, Olva y SUNAT, Calarmi";
+const title = "Links — Mathyu's Solutions: bot para WhatsApp, APIs de Shalom, Olva y SUNAT";
 const description =
-  "Todos los links de Mathyu's Solutions: API de Shalom, API de Olva, API de SUNAT, la app Calarmi y desarrollo de software a medida con IA.";
+  "Todos los links de Mathyu's Solutions: Mathyu's Bot para WhatsApp, API de Shalom, API de Olva, API de SUNAT, la app Calarmi y desarrollo de software a medida con IA.";
 
 /** Clicks from this page show up in each product's analytics as coming from here. */
 const tag = (href: string) => {
@@ -22,7 +22,7 @@ const tag = (href: string) => {
   return u.toString();
 };
 
-type Icon = 'box' | 'truck' | 'receipt' | 'code' | 'alarm';
+type Icon = 'chat' | 'box' | 'truck' | 'receipt' | 'code' | 'alarm';
 interface Item {
   name: string;
   blurb: string;
@@ -33,6 +33,17 @@ interface Item {
 
 const ICON: Record<string, Icon> = { shalom: 'box', olva: 'truck', sunat: 'receipt' };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Va primero: los videos del bot terminan con «link en mi bio».
+const bot: Item[] = [
+  {
+    name: "Mathyu's Bot",
+    blurb: 'Contesta el WhatsApp de tu negocio: da precios, toma pedidos y agenda citas',
+    href: tag('https://bot.mathyusolutions.com/'),
+    icon: 'chat',
+    sub: { label: 'Ver los precios', href: tag('https://bot.mathyusolutions.com/#precios') },
+  },
+];
 
 const apis: Item[] = PRODUCTS.map((p) => ({
   name: p.short.es,
@@ -60,6 +71,7 @@ const more: Item[] = [
 ];
 
 const groups = [
+  { title: 'Bot para WhatsApp', items: bot },
   { title: 'Nuestras APIs', items: apis },
   { title: 'Más de nosotros', items: more },
 ];
@@ -97,6 +109,7 @@ const year = new Date().getFullYear();
               <a class="main" href={it.href}>
                 <span class="ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
+                    {it.icon === 'chat' && (<><path d="M4 5h16v11h-8l-4.5 4v-4H4z" /><path d="M8 9h8M8 12h5" /></>)}
                     {it.icon === 'box' && (<><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></>)}
                     {it.icon === 'truck' && (<><path d="M2.5 6h11v10h-11z" /><path d="M13.5 10h4l3 3.2V16h-7" /><circle cx="6.5" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></>)}
                     {it.icon === 'receipt' && (<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></>)}
@@ -118,7 +131,7 @@ const year = new Date().getFullYear();
     ))}
 
     <footer class="foot">
-      <p>Servicios independientes, no afiliados a Shalom, Olva Courier ni SUNAT.</p>
+      <p>Servicios independientes, no afiliados a WhatsApp, Shalom, Olva Courier ni SUNAT.</p>
       <p class="mono">© {year} {SITE.name} · <a href="/es/">mathyusolutions.com</a></p>
     </footer>
   </main>
